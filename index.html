@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>荒岛求生 V22 · 近海群岛</title>
+<title>荒岛求生 V23 · 山野营地</title>
 <style>
 :root{--glass:rgba(10,18,22,.78);--line:rgba(255,255,255,.18);--text:#f3f5ed;--muted:#c3cec9;--accent:#d6b36a}
 *{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#08131b;color:var(--text);font-family:Inter,"Microsoft YaHei",system-ui,sans-serif}canvas{display:block;width:100%;height:100%}button{font:inherit;color:inherit;border:1px solid var(--line);background:rgba(255,255,255,.09);border-radius:8px;padding:9px 13px;cursor:pointer}button:hover{background:rgba(255,255,255,.18);border-color:rgba(255,255,255,.38)}button:disabled{opacity:.35;cursor:not-allowed}
@@ -156,15 +156,29 @@ body.bagOpen #fieldJournalButton,body.bagOpen #fieldGoalWidget,body.bagOpen #log
 .devGate{display:flex;align-items:center;justify-content:center;gap:7px;flex-wrap:wrap;margin:10px auto;font-size:12px;color:#c7d5c5}.devGate input{background:#10211a;color:#fff;border:1px solid #647467;border-radius:5px;padding:6px;width:105px;letter-spacing:.12em}.devGate button{padding:6px 10px;font-size:12px}.devGate output{min-width:82px}.intro{max-height:96dvh;overflow-y:auto}
 #taSprint{right:max(160px,calc(env(safe-area-inset-right) + 151px));bottom:max(155px,calc(env(safe-area-inset-bottom) + 148px));min-width:50px}@media(orientation:portrait) and (max-width:850px){#taSprint{bottom:22%}}@media(max-height:570px){#taSprint{bottom:122px}}body.touchMode #heldUseHint{max-width:74vw}#logControls[hidden]{display:none!important}
 </style>
-</head>
+<style>#animalHealth{position:absolute;top:max(15px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);width:clamp(115px,20vw,234px);padding:7px 10px 9px;background:#101a18d9;border:1px solid #c1c5a944;border-radius:7px;color:#f5eedd;font:600 12px/1.2 system-ui;pointer-events:none}
+#animalHealth .animalText{display:flex;justify-content:space-between;gap:8px}#animalHP{font:11px ui-monospace,monospace;color:#e4d9c7}
+#animalHealth .track,#processMeter .track{display:block;height:4px;margin-top:5px;background:#373c34;border-radius:6px;overflow:hidden}#animalFill,#processFill{display:block;height:100%;background:#d68c6b}#animalFill{transition:width .13s ease}
+#hitRing{position:absolute;top:50%;left:50%;width:22px;height:22px;box-sizing:border-box;border:2px dashed #fff4cc;border-radius:50%;opacity:0;pointer-events:none}
+#hitRing.strike{animation:markHit .31s ease-out forwards}@keyframes markHit{0%{transform:translate(-50%,-50%) scale(.75);opacity:1}45%{opacity:1}100%{transform:translate(-50%,-50%) scale(1.6);opacity:0}}
+#processMeter{position:absolute;top:calc(50% + 47px);left:50%;transform:translateX(-50%);width:116px;padding:5px 8px;border-radius:5px;background:#18261fdc;color:#eee6cf;font:11px system-ui;text-align:center}#processFill{background:#c8b378}
+#restNotice{position:absolute;left:max(12px,env(safe-area-inset-left));top:clamp(170px,31vh,275px);padding:9px 13px;border-left:3px solid #d4b77a;background:#16221ce8;color:#fff0cd;font:600 13px/1.4 system-ui}
+#discardGhost{position:fixed;left:0;top:0;width:44px;height:44px;z-index:22;pointer-events:none;background:#27352ddd;border:1px solid #ceba8d;border-radius:6px}#discardGhost svg{width:100%;height:100%}
+#inventoryScreen.throwing{box-shadow:inset 0 0 0 6px #e3ae76}#inventoryScreen .invSlot[data-item]{touch-action:none}
+#inventoryScreen .inventory{max-width:calc(100vw - 34px);box-sizing:border-box}#discardOne{font:inherit;padding:3px 8px;border-radius:4px;border:1px solid #9e8d70;background:#27322c;color:#e9d7b5;cursor:pointer}
+#inventoryScreen .invNote{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:0}
+#targetHint{max-width:min(68vw,560px);text-align:center;white-space:normal;line-height:1.35}body.bagOpen #animalHealth,body.bagOpen #targetHint,body.bagOpen #processMeter{display:none}
+@media(max-width:650px){#animalHealth{top:max(6px,env(safe-area-inset-top));left:57%;width:114px;padding:4px 7px;font-size:11px}#inventoryScreen .inventory{max-width:calc(100vw - 26px)}}
+
+</style></head>
 <body>
 <div id="startScreen"><div class="intro">
-  <div class="eyebrow">荒岛求生　/　V22　近海群岛</div>
+  <div class="eyebrow">荒岛求生　/　V23　山野营地</div>
   <h1>ISLAND<br>SURVIVAL</h1>
   <p>沿海岸寻找淡水，在森林边缘扎营。循着宽河走进山地，水声会把你带到瀑潭。打开地图，选择自己的踏查路线。</p>
   <div class="devGate"><label for="devCode">开发者口令（可选）</label><input id="devCode" type="password" inputmode="numeric" autocomplete="off" aria-describedby="devStatus"><button id="devConfirm" type="button">完成</button><output id="devStatus" aria-live="polite">普通生存模式</output></div><div class="modePick"><button class="modeChoice primary" id="startDesktop" type="button" disabled>🖥️ 电脑游玩<small>WASD + 鼠标锁定，键盘与右键操作</small></button><button class="modeChoice" id="startTouch" type="button" disabled>📱 iPad / 触控<small>左半屏摇杆、右半屏转向、触控交互</small></button></div><div id="bootState" role="status">游戏代码与地图内置在此文件中。正在读取内置三维引擎。</div>
   <div id="worldLoadProgress" style="margin:12px auto 4px;max-width:360px;padding:10px 12px;border:1px solid rgba(255,255,255,.16);border-radius:10px;background:rgba(0,0,0,.24);font-size:12px;color:#cbd8d1"><div id="worldLoadText">正在生成出生地与全岛林线…</div><div style="height:6px;margin-top:8px;background:rgba(255,255,255,.13);border-radius:8px;overflow:hidden"><div id="worldLoadBar" style="height:100%;width:0%;background:linear-gradient(90deg,#6ba99a,#d6b36a);border-radius:8px"></div></div></div>
-  <p class="smallnote">电脑操作：WASD 移动 · 鼠标观察 · 左键攻击/长按采集 · 右键交互 · E 拾取 · Q 踢椰树 · Shift 疾跑 · Space 跳跃 · Ctrl 下蹲（按住） · I 背包 · F 放置篝火 · B 搭建棚屋 · 1–5 切换快捷栏</p>
+  <p class="smallnote">电脑操作：WASD 移动 · 鼠标观察 · 左键攻击/长按采集 · 地面物品靠近自动拾取 · 右键搬运木段 · E 对齐 · Q 踢椰树 · Shift 疾跑 · Space 跳跃 · Ctrl 下蹲（按住） · I 背包 · F 放置篝火 · B 搭建棚屋 · 1–5 切换快捷栏</p>
   <p class="smallnote">M 打开全岛地图 · J 打开野外日志 · 游戏自动保存。引擎、地形材质与声音均已内置。</p><p class="smallnote">电脑模式鼠标锁定；iPad 模式不锁定鼠标。没有联机、账号或服务器。建议 iPad 横屏游玩。</p>
 </div></div>
 <div id="pauseScreen" style="display:none"><div class="intro" style="max-width:460px"><div class="eyebrow">PAUSED</div><h1 style="font-size:38px">暂时休息</h1><p>继续探索，或保存并退出返回主菜单。按 Esc 可随时打开此菜单。</p><div class="actions"><button class="primary" id="resumeBtn">继续探索</button><button id="pauseMapBtn">全岛地图 M</button><button id="pauseSaveBtn">保存并退出</button></div></div></div>
@@ -177,7 +191,7 @@ body.bagOpen #fieldJournalButton,body.bagOpen #fieldGoalWidget,body.bagOpen #log
     <div class="stat"><span>体力</span><div class="bar"><div id="staminaBar" class="fill stamina"></div></div><b id="staminaVal">100</b></div>
   </div>
   <div id="worldInfo" class="panel"><strong id="timeText">08:00</strong><br><span id="weatherText">晴朗</span><br><span id="biomeText">混合森林</span><br><span id="coordText">坐标 0, 0</span><br><span id="seedText">岛屿编号 —</span></div>
-  <div id="crosshair"></div><div id="heldUseHint" hidden><span></span></div><div id="targetHint"></div><div id="toast"></div>
+  <div id="crosshair"></div><div id="hitRing"></div><div id="animalHealth" hidden><div class="animalText"><span id="animalLabel"></span><span id="animalHP"></span></div><span class="track"><i id="animalFill"></i></span></div><div id="processMeter" hidden>处理尸体<span class="track"><i id="processFill"></i></span></div><div id="restNotice" role="status" hidden></div><div id="heldUseHint" hidden><span></span></div><div id="targetHint"></div><div id="toast"></div>
   <div id="hotbar">
     <div class="slot active" data-slot="0"><span class="num">1</span><span class="item"></span></div>
     <div class="slot" data-slot="1"><span class="num">2</span><span class="item"></span></div>
@@ -185,7 +199,7 @@ body.bagOpen #fieldJournalButton,body.bagOpen #fieldGoalWidget,body.bagOpen #log
     <div class="slot" data-slot="3"><span class="num">4</span><span class="item"></span></div>
     <div class="slot" data-slot="4"><span class="num">5</span><span class="item"></span></div>
   </div>
-  <div id="controls"><div class="keyGuide"><span><kbd>E</kbd>交互 / 拾取</span><span><kbd>Q</kbd>踢椰树</span><span><kbd>F</kbd>放置篝火</span><span><kbd>B</kbd>放置棚屋</span><span><kbd>R</kbd>旋转建筑</span></div><div id="contextKeys"></div></div><div id="placementHint"></div>
+  <div id="controls"><div class="keyGuide"><span><kbd>E</kbd>交互 / 对齐</span><span><kbd>Q</kbd>踢椰树</span><span><kbd>F</kbd>放置篝火</span><span><kbd>B</kbd>放置棚屋</span><span><kbd>R</kbd>旋转建筑</span></div><div id="contextKeys"></div></div><div id="placementHint"></div>
   <button id="soundButton">声音：开</button><button id="fullscreenButton" title="进入沉浸全屏">全屏</button>
 </div>
 <section id="atlasPanel" hidden role="dialog" aria-modal="true" aria-labelledby="atlasTitle"><div class="atlasCard"><header><div><small>荒岛求生 · 野外测绘</small><h2 id="atlasTitle">全岛地图</h2></div><button id="atlasClose" aria-label="关闭地图">关闭 <kbd>M / Esc</kbd></button></header><div class="atlasBody"><canvas id="atlasChart" width="780" height="780" title="点击地图设置航点"></canvas><aside><span id="atlasCoords"></span><div class="keySwatch"><i></i>水系<i></i>林地<i></i>高地</div><p><b>野外踏查</b></p><select id="surveySelect" aria-label="选择踏查路线"></select><p id="surveyTask"></p><button id="trackSurvey">标记下一站</button><hr><p id="pinInfo">点击地图可标记目的地。</p><button id="clearPin">清除航点</button></aside></div></div></section>
@@ -228,12 +242,12 @@ body.bagOpen #fieldJournalButton,body.bagOpen #fieldGoalWidget,body.bagOpen #log
    
   </main>
  </div>
- <p class="smallnote invNote">悬停查看物品 · 拖拽放入制作格 · 点击配方按钮可自动摆料 · 材料栏显示持有量和需要量 · I / ESC 返回游戏</p>
+ <p class="smallnote invNote"><span>拖出背包边缘可丢一格 · Shift 拖出只丢 1 个 · Delete 丢 1 个</span><button type="button" id="discardOne">丢弃 1 个</button></p>
 </div></div>
-<div id="worldContextPanel" style="position:fixed;inset:0;display:none;z-index:7;background:#050d11bb;align-items:center;justify-content:center" oncontextmenu="event.preventDefault()"><div style="min-width:320px;padding:22px;background:#1d2b29;border:1px solid #6d826e;border-radius:14px"><h3 style="margin-top:0">物品交互</h3><p id="contextInfo">对准物品后可交互</p><button id="contextUseBtn">交互 / 收集</button> <button id="contextExitBtn">退出（右键）</button></div></div>
+<div id="discardGhost" hidden></div><div id="worldContextPanel" style="position:fixed;inset:0;display:none;z-index:7;background:#050d11bb;align-items:center;justify-content:center" oncontextmenu="event.preventDefault()"><div style="min-width:320px;padding:22px;background:#1d2b29;border:1px solid #6d826e;border-radius:14px"><h3 style="margin-top:0">物品交互</h3><p id="contextInfo">对准物品后可交互</p><button id="contextUseBtn">交互 / 收集</button> <button id="contextExitBtn">退出（右键）</button></div></div>
 
 <div id="touchZones" aria-label="触控操作区域"><div id="touchWalk" class="touchZone" aria-label="左半屏移动区域"></div><div id="touchLook" class="touchZone" aria-label="右半屏转向区域"></div><div id="touchStick"><div id="touchNub"></div></div></div>
-<div id="logControls" hidden><button type="button" id="logMode">摆法</button><button type="button" id="logTurn">旋转 15°</button></div><div id="touchActions" aria-label="移动端动作按钮">
+<div id="logControls" hidden><button type="button" id="logAlign">对齐</button><button type="button" id="logMode">摆法</button><button type="button" id="logTurn">旋转 15°</button></div><div id="touchActions" aria-label="移动端动作按钮">
 <button class="touchAction" id="taBag" type="button"><em>🎒</em>背包</button>
 <button class="touchAction" id="taPause" type="button"><em>Ⅱ</em>暂停</button>
 <button class="touchAction" id="taInteract" type="button"><em>✋</em><span id="taInteractLabel">交互</span></button>
@@ -1804,9 +1818,11 @@ function botanicalModel(id,variant){
  const crown=frond?(id==='banana'?5.4:8.0):id==='pine'?9.65:8.2,origin=V(0,-.17,0);
  const at=y=>V(lean.x*(y/10)**1.5,y,lean.z*(y/10)**1.5);
  woodTube([origin,at(.75),at(crown*.41),at(crown*.76),at(crown)],[baseR*(id==='kapok'?1.85:1.32),baseR,baseR*.76,baseR*.56,baseR*.23],9);
+ const rootIndexStart=wood.ix.length;
  if(id==='kapok'||(id==='fig'&&variant%2===0)){
   for(let i=0;i<5;i++){const a=i*2.399+rng()*.65,rr=baseR*(2+rng()*2.2);woodTube([V(Math.cos(a)*rr,-.18,Math.sin(a)*rr),V(Math.cos(a)*rr*.46,.42,Math.sin(a)*rr*.46),at(.9+rng()*1.4)],[baseR*.30,baseR*.63,baseR*.42],5)}
  }
+ const rootIndexEnd=wood.ix.length;
  if(frond){
   const count=id==='banana'?10:id==='palm'?17:16;
   for(let i=0;i<count;i++){
@@ -1838,7 +1854,7 @@ function botanicalModel(id,variant){
   }
  }
  function finish(o){const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(o.p,3));g.setAttribute('color',new THREE.Float32BufferAttribute(o.c,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(o.uv,2));g.setIndex(o.ix);g.computeVertexNormals();g.computeBoundingSphere();return g}
- const result={wood:finish(wood),leaf:finish(leaf),crown,lean};botanyCache.set(key,result);
+ const result={wood:finish(wood),leaf:finish(leaf),crown,lean};result.wood.userData.buttressRange=[rootIndexStart,rootIndexEnd];botanyCache.set(key,result);
  if(typeof persistentGeometry!=='undefined'){persistentGeometry.add(result.wood);persistentGeometry.add(result.leaf)}
  return result;
 }
@@ -2079,6 +2095,7 @@ function makePredator(type,x,z,rng){
  return {type,group:g,hp:bear?215:80,dead:false,harvested:false,alert:false,aggroTimer:0,foodSearchTimer:0,foodTarget:null,attackCooldown:0,wanderTimer:2,wanderAngle:rng()*Math.PI*2,phase:rng()*Math.PI*2,legs,packType:type};
 }
 const wildlife={
+ sheep:{name:'绵羊',hp:36,speed:3.6,dmg:0,meat:2,hide:1,behavior:'graze',note:'在草原和盆地吃草。处理后可获得羊毛，用于制作床铺。'},
  chicken:{name:'丛林鸡',hp:18,speed:2.85,dmg:0,meat:1,hide:0,behavior:'peck',note:'在林缘啄食谷粒，可以用麦粒引到鸡舍。'},
  dove:{name:'斑鸠',hp:12,speed:5,dmg:0,meat:1,hide:0,behavior:'wing',note:'在草地与林缘觅食，会回到低处的巢。'},
  tern:{name:'海燕鸥',hp:14,speed:7,dmg:0,meat:1,hide:0,behavior:'wing',note:'在海岸上空滑翔，在地面巢内产卵。'},
@@ -2092,7 +2109,7 @@ const wildlife={
  snake:{name:'蛇',hp:19,speed:1.75,dmg:5,meat:1,hide:0,behavior:'coil',reach:1.45,alert:3.1,note:'在湿地和竹林伏地游动，受惊先盘身，再短距离毒咬。'},
  lion:{name:'狮子',hp:158,speed:5.8,dmg:20,meat:4,hide:3,behavior:'pride',reach:2.2,alert:19,note:'常在开阔草地结伴巡游，发现猎物后会加速逼近。'},
  tiger:{name:'老虎',hp:178,speed:6.25,dmg:25,meat:4,hide:3,behavior:'ambush',reach:2.25,alert:16,note:'在密林或河边潜行，贴近后爆发扑击，随后停步蓄力。'},
- leopard:{name:'豹子',hp:94,speed:7.05,dmg:15,meat:3,hide:2,behavior:'flank',reach:1.95,alert:14,note:'体形轻巧，沿林缘绕侧突袭，攻击后会拉开距离。'}
+ leopard:{name:'豹子',hp:94,speed:7.05,dmg:15,meat:3,hide:2,behavior:'flank',reach:1.95,alert:14,note:'体形轻巧，沿林缘追踪气味，靠近后直扑，攻击后退开。'}
 };
 const wildlifeGeometries=new Set(),wildModels=new Map(),wildMats=new Map(),furMaps=new Map();
 const wildSphere=new THREE.SphereGeometry(1,14,10),wildLowSphere=new THREE.SphereGeometry(1,9,7);
@@ -2233,7 +2250,7 @@ function walkWildlife(a,dt,vx,vz,speed){
  if(a.heading===null){a.wanderAngle+=dt*2;return}
  const delta=Math.atan2(Math.sin(a.heading-g.rotation.y),Math.cos(a.heading-g.rotation.y)),maxTurn=(deer?3.3:5.5)*dt;
  g.rotation.y+=clamp(delta,-maxTurn,maxTurn);
- const desired=speed*clamp(1-Math.abs(delta)*.42,.14,1);
+ if(a.type==='leopard'&&Math.abs(delta)>.64){a.pace=0;return}const desired=speed*clamp(1-Math.abs(delta)*.42,.14,1);
  a.pace=lerp(a.pace||0,desired,Math.min(1,dt*(desired>(a.pace||0)?3.1:6)));
  const vx1=-Math.sin(g.rotation.y),vz1=-Math.cos(g.rotation.y),step=a.pace*dt;
  const nx=p.x+vx1*step,nz=p.z+vz1*step,h=wildlifeFloor(nx,nz)+.026;
@@ -2285,13 +2302,58 @@ function updateScent(dt){
  if(Math.hypot(p.x-t.x,p.z-t.z)<86){const a=createWildlife('leopard',t.x,t.z,ecologyRandom(t.seed,9,12));a.tracker=true;a.spawnId='trail:'+t.seed;a.aggroTimer=32;t.actor=a;scene.add(a.group);animalList.push(a)}
 }
 
+function buildSheep(variant){
+ const g=new THREE.Group(),legs=[],fleece=wildMat([0xd3cbb3,0xb4aa97,0xdfd7c3][variant%3]),shadow=wildMat([0xb4a88e,0x9b907e,0xc0b7a0][variant%3]),face=wildMat(0x736458),foot=wildMat(0x433f38);
+ wildBlob(g,fleece,[0,.87,.025],[.42,.43,.72]);
+ for(let i=0;i<27;i++){const y=(i+.5)/27*1.68-.63,a=i*2.4,ring=Math.sqrt(Math.max(0,1-y*y));wildBlob(g,i%6===1?shadow:fleece,[Math.cos(a)*ring*.31,.9+y*.30,Math.sin(a)*ring*.56],[.167,.17,.215],0,wildLowSphere)}
+ const head=new THREE.Group();head.name='neck';head.position.set(0,1.07,-.53);g.add(head);
+ wildBlob(head,face,[0,.03,-.17],[.206,.219,.28],.22);wildBlob(head,fleece,[0,.167,-.10],[.22,.143,.22]);
+ for(const s of [-1,1]){const ear=wildBlob(head,face,[s*.226,.07,-.10],[.14,.055,.075]);ear.rotation.z=-s*.42;wildBlob(head,wildMat(0x241f1b),[s*.17,.08,-.314],[.024,.03,.024])}
+ for(const x of [-.24,.24])for(const z of [-.40,.44]){const leg=new THREE.Group();leg.position.set(x,.66,z);g.add(leg);legs.push(leg);limbBetween(leg,face,[0,0,0],[0,-.48,.025],.080,.048);wildBlob(leg,foot,[0,-.54,-.006],[.067,.085,.09],0,wildLowSphere)}
+ wildBlob(g,shadow,[0,.88,.66],[.105,.2,.10]);return {group:g,legs};
+}
+let recentAnimal=null,recentHitUntil=0,corpseWork=null;
+function showAnimalHealth(a){
+ const el=$('animalHealth');if(!a||!gameInputActive()){el.hidden=true;return}
+ const cap=wildlife[a.type].hp,hp=Math.ceil(Math.max(0,a.hp));el.hidden=false;
+ $('animalLabel').textContent=wildlife[a.type].name+(a.dead?' · 已倒下':'');
+ $('animalHP').textContent=hp+' / '+cap;$('animalFill').style.width=clamp(hp/cap*100,0,100)+'%';
+}
+function hurtAnimal(a,damage){
+ if(!a||a.dead||a.harvested)return;
+ a.hp=Math.max(0,a.hp-damage);a.aggroTimer=24;recentAnimal=a;recentHitUntil=performance.now()+2650;
+ const ring=$('hitRing');ring.classList.remove('strike');void ring.offsetWidth;ring.classList.add('strike');
+ if(a.hp<=0){downAnimal(a);toast(wildlife[a.type].name+'已倒下 · 长按处理')}
+ showAnimalHealth(a);sfx('animal');
+}
+function startCorpseWork(a){
+ if(!a?.dead||a.harvested)return;
+ corpseWork={a,start:performance.now()};$('processMeter').hidden=false;$('processFill').style.width='0%';
+}
+function tickCorpse(now){
+ const w=corpseWork;if(!w)return;
+ if(!gameInputActive()||w.a.harvested||getRayTarget()?.node?.animal!==w.a){cancelPrimary();return}
+ const fraction=clamp((now-w.start)/1120,0,1);$('processFill').style.width=Math.round(fraction*100)+'%';
+ if(fraction>=1){cancelPrimary();collectAnimal(w.a)}
+}
+function collectAnimal(a){
+ if(!a?.dead||a.harvested)return;
+ const d=wildlife[a.type],p=a.group.position.clone(),loot={meat:d.meat,hide:d.hide};
+ if(a.type==='sheep')loot.wool=3;
+ if(['chicken','dove','tern'].includes(a.type))loot.feather=3;
+ a.harvested=true;wildlifeLedger.set(a.spawnId,{id:a.spawnId,type:a.type,harvested:true});carcassActors.delete(a.spawnId);
+ const i=animalList.indexOf(a);if(i>=0)animalList.splice(i,1);a.group.removeFromParent();
+ releaseLoot(p,loot);fieldJournalMilestone('first_hunt');sfx('chop',p);toast(d.name+'已处理 · 靠近收取');saveGame(true);
+}
+
+
 function createWildlife(type,x,z,rng,variant=Math.floor(rng()*3)){
  const spec=wildlife[type],key=type+variant;
  if(!wildModels.has(key)){
-  let model;if(type==='deer')model=buildDeer(variant);else if(['chicken','dove','tern'].includes(type))model=buildFowl(type,variant);else if(type==='snake')model=serpent();else if(['lion','tiger','leopard'].includes(type))model=feline(type,variant);
+  let model;if(type==='sheep')model=buildSheep(variant);else if(type==='deer')model=buildDeer(variant);else if(['chicken','dove','tern'].includes(type))model=buildFowl(type,variant);else if(type==='snake')model=serpent();else if(['lion','tiger','leopard'].includes(type))model=feline(type,variant);
   else model=type==='wolf'||type==='bear'?makePredator(type,0,0,rng):makeAnimal(type,0,0,rng);
   model.legs.forEach((leg,i)=>leg.name='leg'+i);
-  if(!['deer','chicken','dove','tern','lion','tiger','leopard','snake','bear','wolf'].includes(type)){
+  if(!['sheep','deer','chicken','dove','tern','lion','tiger','leopard','snake','bear','wolf'].includes(type)){
    const head=model.group.children.find(o=>o.isGroup&&!o.name);if(head){head.name='neck';
     if(type==='boar'){for(const s of [-1,1]){wildBlob(head,animalMaterials.boar,[s*.23,.235,.06],[.12,.15,.065]);wildBlob(head,animalMaterials.eye,[s*.075,-.08,-.54],[.03,.045,.025])}}
     else{wildBlob(head,animalMaterials.eye,[0,-.065,-(type==='rabbit'?.36:.44)],[.071,.048,.044])}
@@ -2321,10 +2383,10 @@ function chooseResident(b,r){
  }
  const table={
  jungle:[[.22,'boar'],[.39,'snake'],[.55,'tiger'],[.67,'leopard'],[.82,'deer'],[1,'rabbit']],bamboo:[[.25,'snake'],[.43,'boar'],[.55,'tiger'],[.77,'fox'],[1,'rabbit']],
- plains:[[.44,'deer'],[.61,'rabbit'],[.74,'lion'],[.88,'fox'],[1,'boar']],grassland:null,basin:null,
+ plains:[[.33,'sheep'],[.50,'deer'],[.61,'rabbit'],[.74,'lion'],[.88,'fox'],[1,'boar']],grassland:null,basin:null,
  forest:[[.31,'deer'],[.45,'fox'],[.57,'boar'],[.66,'bear'],[.75,'leopard'],[.82,'wolf'],[1,'rabbit']],
  wetland:[[.39,'snake'],[.69,'boar'],[.81,'leopard'],[1,'deer']],swamp:null,
- mountain:[[.70,'mountainGoat'],[.80,'bear'],[1,'fox']],ridge:null,plateau:null,
+ mountain:[[.13,'sheep'],[.70,'mountainGoat'],[.80,'bear'],[1,'fox']],ridge:null,plateau:null,
  beach:[[.48,'rabbit'],[.82,'fox'],[1,'deer']]
  };
  const aliases={grassland:'plains',basin:'plains',swamp:'wetland',ridge:'mountain',plateau:'mountain'};
@@ -3183,10 +3245,10 @@ function makeForagePlant(x,z,rng,parent,id,spawnId){
   }
  }else{wildRosette(group,id,rng)}
  group.position.set(x,heightAt(x,z)+.02,z);parent.add(group);
- const node={kind:'pickup',group,itemId:id,qty:1,spawnId,alive:true,label:itemNames[id]||id};group.userData.node=node;
+ const node={kind:'pickup',rooted:true,group,itemId:id,qty:1,spawnId,alive:true,label:itemNames[id]||id};group.userData.node=node;
  return node;
 }
-const fallenTrunks=[],coconutDrops=[],logNodes=new Set();
+const fallenTrunks=[],logNodes=new Set(),harvestedCoconuts=new Map(savedAtLoad?.harvestedCoconuts||[]);
 const pendingTrees=new Map((savedAtLoad?.fallenTimber||[]).filter(e=>Array.isArray(e)&&typeof e[0]==='string'));
 const timberRadius=.30, timberDiameter=timberRadius*2, woodUp=new THREE.Vector3(0,1,0);
 const bindingMaterial=new THREE.MeshStandardMaterial({color:0xad8756,roughness:.98});
@@ -3209,22 +3271,130 @@ function forgetLog(n){
  if(!n||!n.alive)return;
  logNodes.delete(n);removeNode(n);n.group.children[0].geometry.dispose();
 }
-function fallPose(node,t){
- const axis=new THREE.Vector3(Math.sin(node.fallDirection),0,-Math.cos(node.fallDirection)),p=node.group.position;
- const reach=Math.max(2,(node.group.userData.treeHeight||9)*.78);
- const grade=clamp((heightAt(p.x+axis.x*reach,p.z+axis.z*reach)-heightAt(p.x,p.z))/reach,-.58,.58);
- const theta=(Math.PI/2-Math.atan(grade))*t*t*(3-2*t),hinge=new THREE.Vector3(axis.z,0,-axis.x);
- const spin=new THREE.Quaternion().setFromAxisAngle(woodUp,node.restYaw);
- node.group.quaternion.setFromAxisAngle(hinge,theta).multiply(spin);
- p.y=heightAt(p.x,p.z)+t*.19;node.group.updateMatrixWorld(true);
+const felledMeshes=new WeakMap();
+function splitTreeWood(source){
+ if(felledMeshes.has(source))return felledMeshes.get(source);
+ const [rootsStart,rootsEnd]=source.userData.buttressRange||[0,0],cut=.46,ids=source.index.array;
+ const keys=['position','normal','color','uv'],upper={},lower={},caps=[];
+ for(const key of keys){upper[key]=[];lower[key]=[]}
+ const vertices=Array.from({length:source.attributes.position.count},(_,i)=>{
+  const v=[];for(const key of keys){const a=source.attributes[key];for(let j=0;j<a.itemSize;j++)v.push(a.array[i*a.itemSize+j])}return v});
+ function triangle(dst,a,b,c){for(const v of [a,b,c]){let base=0;for(const key of keys){const size=source.attributes[key].itemSize;for(let i=0;i<size;i++)dst[key].push(v[base++])}}}
+ function clipped(face,top){const out=[];for(let i=0;i<3;i++){
+  const a=face[i],b=face[(i+1)%3],inside=top?a[1]>=cut:a[1]<=cut,other=top?b[1]>=cut:b[1]<=cut;
+  if(inside)out.push(a);if(inside!==other){const t=(cut-a[1])/(b[1]-a[1]);out.push(a.map((val,n)=>lerp(val,b[n],t)))}
+ }return out}
+ for(let i=0;i<ids.length;i+=3){
+  const face=[vertices[ids[i]],vertices[ids[i+1]],vertices[ids[i+2]]];
+  if(i>=rootsStart&&i<rootsEnd){triangle(lower,...face);continue}
+  if(face.every(v=>v[1]>=cut)){triangle(upper,...face);continue}
+  if(face.every(v=>v[1]<=cut)){triangle(lower,...face);continue}
+  const above=clipped(face,true),below=clipped(face,false);
+  for(let j=1;j<above.length-1;j++)triangle(upper,above[0],above[j],above[j+1]);
+  for(let j=1;j<below.length-1;j++)triangle(lower,below[0],below[j],below[j+1]);
+  const edge=above.filter(v=>Math.abs(v[1]-cut)<.00001);if(edge.length===2)caps.push(edge);
+ }
+ function build(dst){const geo=new THREE.BufferGeometry();for(const key of keys)geo.setAttribute(key,new THREE.Float32BufferAttribute(dst[key],source.attributes[key].itemSize));geo.computeBoundingSphere();persistentGeometry.add(geo);return geo}
+ const faces=[],normals=[],uv=[];
+ for(const pair of caps){const a=pair[0],b=pair[1];const points=a[2]*b[0]-a[0]*b[2]>=0?[[0,cut,0],a,b]:[[0,cut,0],b,a];
+  for(const v of points){faces.push(v[0],v[1],v[2]);normals.push(0,1,0);uv.push(.5+v[0]*.60,.5+v[2]*.60)}
+ }
+ const cap=new THREE.BufferGeometry();cap.setAttribute('position',new THREE.Float32BufferAttribute(faces,3));cap.setAttribute('normal',new THREE.Float32BufferAttribute(normals,3));cap.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));persistentGeometry.add(cap);
+ const data={upper:build(upper),stump:build(lower),cap};felledMeshes.set(source,data);return data;
 }
+function stumpFor(g,data,parent){
+ const stump=new THREE.Group();stump.position.copy(g.position);stump.quaternion.copy(g.quaternion);stump.scale.copy(g.scale);
+ stump.add(new THREE.Mesh(data.stump,naturalBark),new THREE.Mesh(data.cap,limbGrainMat));parent.add(stump);return stump;
+}
+function cutTreeBase(n){
+ const g=n.group,wood=g.children.find(m=>m.material===naturalBark);if(!wood)return;
+ const data=splitTreeWood(wood.geometry);stumpFor(g,data,g.parent||scene);wood.geometry=data.upper;
+ const cap=new THREE.Mesh(data.cap,limbGrainMat);cap.rotation.x=Math.PI;cap.position.y=.92;g.add(cap);
+}
+
+function downhillDirection(n){
+ const p=n.group.position,h=heightAt(p.x,p.z),reach=clamp((n.group.userData.treeHeight||10)*.72,4,18),preferred=-player.yaw;
+ let lowest=Infinity,direction=preferred;
+ for(let i=0;i<20;i++){
+  const a=preferred+i*Math.PI/10,dx=Math.sin(a),dz=-Math.cos(a);
+  const grade=(heightAt(p.x+dx*1.4,p.z+dz*1.4)-h)/1.4*.48+(heightAt(p.x+dx*reach*.5,p.z+dz*reach*.5)-h)/(.5*reach)*.32+(heightAt(p.x+dx*reach,p.z+dz*reach)-h)/reach*.20;
+  const score=grade-.025*Math.cos(a-preferred);
+  if(score<lowest){lowest=score;direction=a}
+ }return direction;
+}
+function planTreeContact(n){
+ const p=n.group.position,h=n.group.userData.treeHeight||9,origin=heightAt(p.x,p.z),dx=Math.sin(n.fallDirection),dz=-Math.cos(n.fallDirection);
+ const tiltAxis=new THREE.Vector3(dz,0,-dx),yaw=new THREE.Quaternion().setFromAxisAngle(woodUp,n.restYaw);
+ const probes=[],wood=n.group.children.find(o=>o.isMesh&&o.material===naturalBark),pos=wood?.geometry.attributes.position;
+ // Find the outer, downward-facing edges of the real trunk and branches in height/lateral bands.
+ if(pos){
+  const bins=new Map(),v=new THREE.Vector3();
+  for(let i=0;i<pos.count;i++){v.fromBufferAttribute(pos,i).multiply(n.group.scale).applyQuaternion(yaw);
+   if(v.y<.25)continue;
+   const key=Math.floor(v.y/Math.max(.6,h/12))+','+Math.floor((-v.x*dz+v.z*dx)/Math.max(.5,h*.07)),toward=v.x*dx+v.z*dz;
+   const prev=bins.get(key);if(!prev||toward>prev.score)bins.set(key,{score:toward,offset:v.clone(),radius:.04});
+  }probes.push(...bins.values());
+ }
+ for(let j=1;j<=14;j++){const f=j/14;probes.push({offset:new THREE.Vector3(0,h*f*.83,0),radius:.13+.13*(1-f)})}
+ const q=new THREE.Quaternion(),v=new THREE.Vector3(),span=Math.max(2,h*.72);
+ const grade=Math.atan2(heightAt(p.x+dx*span,p.z+dz*span)-origin,span);
+ // The trunk tips away from its stump, then settles on its lowest supported side.
+ const resting=clamp(Math.PI/2-grade,1.0,2.42);
+ function support(angle,list){
+  q.setFromAxisAngle(tiltAxis,angle);let y=origin;
+  for(const s of list){v.copy(s.offset).applyQuaternion(q);y=Math.max(y,heightAt(p.x+v.x,p.z+v.z)-v.y+s.radius)}
+  return y-origin;
+ }
+ let angle=resting,best=Infinity;
+ for(let i=-4;i<=4;i++){
+  const a=clamp(resting+i*.055,1.0,2.48),lift=support(a,probes),massHeight=lift+Math.cos(a)*h*.40;
+  if(massHeight<best){best=massHeight;angle=a}
+ }
+ const samples=[];
+ if(pos){for(let i=0;i<pos.count;i++){v.fromBufferAttribute(pos,i);samples.push({offset:v.clone().multiply(n.group.scale).applyQuaternion(yaw),radius:.035})}}
+ const lifts=[];for(let i=0;i<=12;i++)lifts.push(support(angle*i/12,probes));
+ if(samples.length){for(const i of [0,6,10,12])lifts[i]=Math.max(lifts[i],support(angle*i/12,samples))}
+ n.contact={origin,tiltAxis,yaw,angle,lifts};
+}
+function fallPose(n,t){
+ const c=n.contact,blend=t*t*(3-2*t),u=blend*12,i=Math.min(11,Math.floor(u));n.group.quaternion.setFromAxisAngle(c.tiltAxis,c.angle*blend).multiply(c.yaw);
+ n.group.position.y=c.origin+lerp(c.lifts[i],c.lifts[i+1],u-i)+.025;n.group.updateMatrixWorld(true);
+}
+function settleLog(n){
+ const p=n.group.position,len=n.length,yaw=n.group.rotation.y,dx=Math.cos(yaw),dz=-Math.sin(yaw);
+ const grade=(heightAt(p.x+dx*len*.5,p.z+dz*len*.5)-heightAt(p.x-dx*len*.5,p.z-dz*len*.5))/len;
+ n.group.rotation.z=Math.atan(grade);const axis=logAxis(n);let y=-Infinity;
+ for(let k=0;k<=8;k++){const s=len*(k/8-.5);y=Math.max(y,heightAt(p.x+axis.x*s,p.z+axis.z*s)-axis.y*s+timberRadius)}
+ p.y=y+.01;
+}
+function alignTimber(){
+ const c=carryState;if(!c.active)return;
+ const hit=getRayTarget(),same=c.lock&&timberLockCurrent(c.lock);
+ let base=same?c.lock.base:hit?.node?.kind==='log'?hit.node:null;
+ if(!base||base===c.node||Math.abs(logAxis(base).y)>.6){toast('把准星移到要对齐的横木上');return}
+ const axis=logAxis(base),horizontal=new THREE.Vector3(axis.x,0,axis.z).normalize(),side=new THREE.Vector3(-horizontal.z,0,horizontal.x);
+ const delta=(hit?.point||c.ghost.position).clone().sub(base.group.position),sign=same?c.lock.side:delta.dot(side)<0?-1:1;
+ const along=same?c.lock.along:delta.dot(axis),step=same?(c.lock.step+1)%4:0;
+ const center=base.group.position.clone(),yaw=base.group.rotation.y+(step===3?Math.PI/2:0);
+ // Match the selected end of beams of unequal length. Looking at the middle centres them.
+ if(step!==3&&Math.abs(along)>base.length*.25)center.addScaledVector(axis,Math.sign(along)*(base.length-c.node.length)*.5);
+ if(step===1||step===2)center.addScaledVector(side,(step===1?sign:-sign)*timberDiameter);
+ else center.y+=timberDiameter/Math.max(.80,Math.hypot(axis.x,axis.z));
+ const tilt=step===3?0:base.group.rotation.z;
+ c.mode=0;c.lock={base,side:sign,along,step,point:center,yaw,tilt,look:player.yaw,pitch:player.pitch,origin:player.pos.clone(),label:['平行叠放','同向并排','另一侧并排','直角搭放'][step]};
+ updateTimberPreview();
+}
+function timberLockCurrent(lock){
+ return lock.base.alive&&Math.abs(Math.atan2(Math.sin(player.yaw-lock.look),Math.cos(player.yaw-lock.look)))<.012&&Math.abs(player.pitch-lock.pitch)<.012&&player.pos.distanceToSquared(lock.origin)<.85**2;
+}
+
 function startFallenState(n,direction,cuts,alreadyDown){
- n.restYaw=n.group.rotation.y;n.fallDirection=direction;n.cuts=cuts||0;n.fallProgress=alreadyDown?1:0;n.kind=alreadyDown?'fallenTree':'fallingTree';fallenTrunks.push(n);
+ n.restYaw=n.group.rotation.y;n.fallDirection=direction;cutTreeBase(n);planTreeContact(n);n.cuts=cuts||0;n.fallProgress=alreadyDown?1:0;n.kind=alreadyDown?'fallenTree':'fallingTree';fallenTrunks.push(n);
  if(alreadyDown)fallPose(n,1);
 }
 function beginTreeFall(n){
  if(n.kind!=='tree')return;
- const direction=-player.yaw+(Math.random()-.5)*.4;
+ const direction=downhillDirection(n);
  if(n.standTag){felledTrees.add(n.standTag);pendingTrees.set(n.standTag,{yaw:direction,cuts:0});refreshFelledStand(n.standTag)}
  startFallenState(n,direction,0,false);sfx('treeFall',n.group.position);toast('树正在倒下');saveGame(true);
 }
@@ -3233,10 +3403,10 @@ function cutFallenTree(n,instant=false,contact=null){
  const p=n.group.position,axe=quickSlots[selectedSlot]==='axe'&&inventory.axe>0;
  sfx('chop',contact||p);n.cuts=(n.cuts||0)+(instant?3:axe?2:1);
  if(n.cuts<3){if(n.standTag)pendingTrees.set(n.standTag,{yaw:n.fallDirection,cuts:n.cuts});toast('劈开树干 '+n.cuts+'/3');return}
- const h=n.group.userData.treeHeight||8,usable=clamp(h*.78,3.3,18),count=clamp(Math.round(usable/2.65),2,7),length=usable/count-.08;
+ const h=n.group.userData.treeHeight||8,usable=clamp(h*.78,3.3,18),count=Math.max(1,Math.round(usable/3.2)),length=Math.min(3.8,usable/count-.06);
  const dx=Math.sin(n.fallDirection),dz=-Math.cos(n.fallDirection),yaw=Math.atan2(-dz,dx);
- for(let i=0;i<count;i++){const at=(i+.5)*(usable/count);makeLogPiece(p.x+dx*at,p.z+dz*at,length,yaw)}
- if(n.palm&&n.coconuts>0)inventory.coconut=(inventory.coconut||0)+n.coconuts;
+ for(let i=0;i<count;i++){const at=(i+.5)*(usable/count)*Math.sin(n.contact.angle);settleLog(makeLogPiece(p.x+dx*at,p.z+dz*at,length,yaw))}
+ if(n.palm&&n.coconuts>0)releaseLoot(p,{coconut:n.coconuts});
  pendingTrees.delete(n.standTag);removeNode(n);cancelPrimary();sfx('treeImpact',contact||p);toast('已分解成 '+count+' 段木料 · 右键搬运');updateHud();saveGame(true);
 }
 function updateFallenTrees(dt){
@@ -3247,11 +3417,6 @@ function updateFallenTrees(dt){
    if(n.fallProgress===1){n.kind='fallenTree';sfx('treeImpact',n.group.position);toast('树已倒地 · 瞄准树干，长按分段')}
   }
  }
- for(let i=coconutDrops.length-1;i>=0;i--){
-  const d=coconutDrops[i];if(!d.alive){coconutDrops.splice(i,1);continue}
-  d.velocity-=11.2*dt;d.group.position.y+=d.velocity*dt;const floor=heightAt(d.group.position.x,d.group.position.z)+.18;
-  if(d.group.position.y<floor){d.group.position.y=floor;d.velocity=0;d.landed=true}
- }
  if(carryState.active)updateTimberPreview();
 }
 const timberModes=['自由','并排','叠墙','立柱','端接'];
@@ -3260,12 +3425,12 @@ function carryLog(n){
  if(!n?.alive||n.kind!=='log'||carryState.active)return;
  const mat=new THREE.MeshBasicMaterial({color:0x78c49c,transparent:true,opacity:.42,depthWrite:false});
  const ghost=new THREE.Mesh(new THREE.CylinderGeometry(timberRadius,timberRadius,n.length,18),mat);ghost.geometry.rotateZ(-Math.PI/2);ghost.rotation.order='YXZ';
- scene.add(ghost);Object.assign(carryState,{node:n,active:true,ghost,mode:0,turn:0,valid:false,support:null});n.group.visible=false;
+ scene.add(ghost);Object.assign(carryState,{lock:null,node:n,active:true,ghost,mode:0,turn:0,valid:false,support:null});n.group.visible=false;
  $('logControls').hidden=false;updateTimberPreview();updatePlacementHint();
 }
 function changeTimber(mode){
  if(!carryState.active)return;
- if(mode==='turn')carryState.turn=(carryState.turn+1)%24;
+ carryState.lock=null;if(mode==='turn')carryState.turn=(carryState.turn+1)%24;
  else{carryState.mode=(carryState.mode+1)%timberModes.length;carryState.turn=0}
  updateTimberPreview();updatePlacementHint();
 }
@@ -3315,6 +3480,8 @@ function updateTimberPreview(){
     else p.y=sp.y+timberDiameter;}else p.y=sp.y+support.length*.5+timberRadius}
  }
  if(mode===timberModes[0]&&!tilt){const snapped=snapHorizontal(n,p,yaw);if(snapped){yaw=snapped.yaw;c.snap=snapped.label;support=c.support=snapped.node}}
+ if(c.lock&&!timberLockCurrent(c.lock))c.lock=null;
+ if(c.lock){const l=c.lock;support=c.support=l.base;p.copy(l.point);yaw=l.yaw;tilt=l.tilt;c.reason='';c.snap=l.label+' · 已锁定';}
  g.rotation.set(0,yaw,tilt,'YXZ');g.position.copy(p);const axis=new THREE.Vector3(1,0,0).applyQuaternion(g.quaternion);
  const start=p.clone().addScaledVector(axis,-len*.5),end=p.clone().addScaledVector(axis,len*.5);
  if(!c.reason&&(islandRadial(p.x,p.z)>1.01||(!support&&waterSurfaceAt(p.x,p.z)!==null)))c.reason='此处不能放置';
@@ -3337,7 +3504,7 @@ function finishLogPlacement(place){
  const c=carryState;if(!c.active)return;
  if(place){updateTimberPreview();if(!c.valid){toast(c.reason);return}}
  const n=c.node;
- if(place&&timberModes[c.mode]==='端接'){
+ if(place&&!c.lock&&timberModes[c.mode]==='端接'){
   const o=c.support;if(!o?.alive||!(inventory.rope>0))return;
   const axis=logAxis(o),s=c.sign,total=o.length+n.length,oldOrigin=-s*n.length/2,addedOrigin=s*o.length/2;
   const mid=o.group.position.clone().addScaledVector(axis,s*n.length/2);
@@ -3373,19 +3540,20 @@ function moveWithTimber(dx,dz){
  }
 }
 
-function kickNearestPalm(){
- let nearest=null,dist=4.2;
- for(const node of resourceRoots){if(!node.alive||!node.palm||node.coconuts<=0||node.kind!=='tree')continue;const d=Math.hypot(player.pos.x-node.group.position.x,player.pos.z-node.group.position.z);if(d<dist){nearest=node;dist=d}}
- if(!nearest){toast('靠近一棵有椰子的椰子树，再按 Q 踢树');return}
- sfx('chop');if(Math.random()>=.25){toast(`树晃动了，椰子还在树上（剩余 ${nearest.coconuts} 个）`);return}
- nearest.coconuts--;const visual=nearest.coconutVisuals?.pop();if(visual)nearest.group.remove(visual);
- const x=nearest.group.position.x+(Math.random()-.5)*1.5,z=nearest.group.position.z+(Math.random()-.5)*1.5;
- const group=new THREE.Group();const fruit=new THREE.Mesh(new THREE.SphereGeometry(.22,12,9),mats.driftwood);fruit.scale.set(1,.9,1);group.add(fruit);group.position.set(x,heightAt(x,z)+7.0,z);scene.add(group);
- const id=`${seed32}:fallenCoconut:${Math.floor(x*100)}:${Math.floor(z*100)}`;
- const node={kind:'pickup',group,itemId:'coconut',qty:1,spawnId:id,alive:true,label:'椰子',velocity:0};group.userData.node=node;resourceRoots.push(node);coconutDrops.push(node);
- toast(`椰子掉下来了！这棵树还剩 ${nearest.coconuts} 个`);sfx('pickup');
+function nearbyPalm(){
+ let best=null,distance=4.2;for(const n of resourceRoots){if(!n.palm||!n.alive||n.kind!=='tree'||!objectVisibleInScene(n.group))continue;
+  const p=n.group.position,d=Math.hypot(player.pos.x-p.x,player.pos.z-p.z);
+  if(d<distance&&Math.abs(player.pos.y-player.eyeHeight-p.y)<3){best=n;distance=d}}
+ return best;
 }
-
+function kickNearestPalm(){
+ const n=nearbyPalm();if(!n)return;
+ if(!n.coconuts){toast('树上已经没有椰子');return}const p=n.group.position;sfx('chop',p);
+ if(Math.random()>=.32){toast('树冠晃动了 · 还可以再踢');return}
+ n.coconuts--;if(n.standTag)harvestedCoconuts.set(n.standTag,(harvestedCoconuts.get(n.standTag)||0)+1);
+ const fruit=n.coconutVisuals?.pop(),at=fruit?fruit.getWorldPosition(new THREE.Vector3()):p.clone().add(new THREE.Vector3(0,7,0));fruit?.removeFromParent();
+ spawnDrop('coconut',1,at.x,at.z,{y:at.y,vx:(Math.random()-.5)*1.5,vz:(Math.random()-.5)*1.5,vy:0});toast('椰子掉下来了');saveGame(true);
+}
 function* generateChunk(cx,cz,lod=1){
  const key=`${cx},${cz}`;if(chunks.has(key))return;
  let s=(seed32^Math.imul(cx+8192,73856093)^Math.imul(cz+8192,19349663))>>>0;
@@ -3420,12 +3588,12 @@ function* generateChunk(cx,cz,lod=1){
    if((biomeAt(x,z)==='wetland'||biomeAt(x,z)==='swamp')&&heightAt(x,z)>.10&&heightAt(x,z)<3.5&&slopeAt(x,z,1.0)<.30&&riverDistance(x,z)>riverWidthAt(x,z)*.82+1.2)makeReeds(x,z,rng,group);
  }
  const trees=plannedTrees(cx,cz);
- for(let i=0;i<trees.length;i++){if((i&1)===0)yield;const e=trees[i];if(felledTrees.has(e.tag)&&!pendingTrees.has(e.tag))continue;
+ for(let i=0;i<trees.length;i++){if((i&1)===0)yield;const e=trees[i];if(felledTrees.has(e.tag)&&!pendingTrees.has(e.tag)){if(e.id!=='bamboo'){const tree=detailedPlant(e);stumpFor(tree,splitTreeWood(tree.children[0].geometry),group)}continue}
   const prng=ecologyRandom(cx,cz,801+e.index),isBamboo=e.id==='bamboo';
   const tree=isBamboo?makeBambooGrove(e.x,e.z,prng,e):detailedPlant(e);group.add(tree);
   if(isBamboo){const ns=tree.userData.bambooNodes,mesh=tree.userData.bambooMesh;for(const n of ns){n.standTag=e.tag+':b'+n.instanceId;if(felledTrees.has(n.standTag))removeNode(n)}nodes.push(...ns);resourceRoots.push(...ns);bambooRayMeshes.add(mesh);chunks.get(key).bambooMeshes.push(mesh)}
   else{const palm=e.id==='palm',hp=e.h>23?6:e.h<5?2:4;const node={kind:'tree',group:tree,hp,maxHp:hp,standTag:e.tag,alive:true,palm,coconuts:palm?1+Math.floor(prng()*4):0,fallProgress:0};
-  tree.userData.node=node;if(palm)attachCoconuts(tree,node,prng);nodes.push(node);resourceRoots.push(node);
+  tree.userData.node=node;if(palm){node.coconuts=Math.max(0,node.coconuts-(harvestedCoconuts.get(e.tag)||0));attachCoconuts(tree,node,prng)}nodes.push(node);resourceRoots.push(node);
    const fallen=pendingTrees.get(e.tag);if(fallen)startFallenState(node,fallen.yaw,fallen.cuts,true)}
   addPlacementAnchor(e.x,e.z,Math.max(.65,Math.min(e.r*.44,3)),key,'tree');
  }
@@ -3836,6 +4004,7 @@ function heldMarine(id){
 }
 
 const fieldItems={
+ wool:['羊毛','从绵羊身上取得，可以编成保暖床垫。'],bed:['羊毛床','放在平整干燥的地面。点床设置重生点，夜晚可睡到清晨。'],
  bow:['猎弓','装备后按住动作键蓄力，松开射出一支羽箭。'],
  arrow:['羽箭','猎弓使用的箭矢。落在地面的箭可以找回。'],
  feather:['飞羽','鸟巢边有脱落的羽毛，也可从鸟类身上收取。'],
@@ -3850,10 +4019,13 @@ const fieldItems={
 const fieldItemIds=new Set(Object.keys(fieldItems));
 for(const [id,[name,desc]] of Object.entries(fieldItems)){itemNames[id]=name;itemDescriptions[id]=desc;inventory[id]??=0}
 const fieldRecipes=[
+ ['bed',{wool:3,woodPlank:3,rope:1}],
  ['bow',{sticks:3,rope:1,fiber:2}],['arrow',{sticks:1,stone:1,feather:1},4],['grill',{sticks:4,rope:1}],
  ['chickenCoop',{woodPlank:5,sticks:4,rope:1}],['wheatSeed',{grain:1},2],['beanSeed',{beans:1},2],['pumpkinSeed',{pumpkin:1},3]
 ].map(([id,cost,n])=>({id,name:itemNames[id],desc:itemDescriptions[id],cost,yield:n||1}));
 const fieldArt={
+ wool:'<path d="M9 32q-7-9 2-15-1-9 9-10 7-5 13 1 12-1 11 10 6 8-2 14-2 9-13 8-12 6-17-3Z" fill="#d9cdb6" stroke="#9a8f7b" stroke-width="2"/><path d="M12 23q1-6 7-5m4 12q-1-6 6-7m2-10q5-2 7 3" fill="none" stroke="#f0e6d3" stroke-width="2"/>',
+ bed:'<path d="m4 29 24-18 16 6-25 20Z" fill="#758779"/><path d="m6 26 8-6 15 5-8 7Z" fill="#e1d7c1"/><path d="m3 28 16 7 25-19v6L19 41 3 34Z" fill="#98734d"/><path d="M5 33v6m14 0v5m22-24v6" stroke="#c39868" stroke-width="3"/>',
  bow:'<path d="M11 40Q42 31 37 7Q27 22 11 40Z" fill="none" stroke="#bd915b" stroke-width="3.3"/><path d="M11 40 37 7" stroke="#efe1b6" stroke-width="1.3"/>',
  arrow:'<path d="M9 39 36 12" stroke="#c99d61" stroke-width="3"/><path d="m29 12 11-6-4 12Z" fill="#a3b5b5"/><path d="m10 30-5 8 9-2 6-8-6 2Z" fill="#e7e0c8"/>',
  feather:'<path d="M9 38Q8 13 37 6q5 18-21 29l8-10-11 7Z" fill="#dedcd0"/><path d="m7 42 24-29" stroke="#a39175" stroke-width="2"/>',
@@ -4118,41 +4290,31 @@ function removeNode(node){
  node.group.parent?.remove(node.group);
  const i=resourceRoots.indexOf(node);if(i>=0)resourceRoots.splice(i,1);
 }
-function collectPickupNode(node){
- if(node?.alive&&node.patchId){saltHarvest.set(node.patchId,fieldJournalState.day);fieldJournalMilestone('isle_cargo');}
- if(node?.alive&&node.kind==='pickup'&&node.seedGrass){collectSeedGrass(node);return true}
- if(!node?.alive||node.kind!=='pickup')return false;
- const id=node.itemId||'';inventory[id]=(inventory[id]||0)+node.qty;
- if(node.spawnId)collectedPickups.add(node.spawnId);
- removeNode(node);sfxForPickup(id);
- const label=itemNames[id]||node.label||'物品';toast(`获得${label}${node.qty>1?' ×'+node.qty:''}`);
- renderInventory();updateHud();if(node.patchId)saveGame(true);return true;
-}
+function collectPickupNode(node){return loosenNode(node)}
 function harvestBushNode(node){
  if(!node?.alive||node.kind!=='bush')return false;
- const berries=2+Math.floor(Math.random()*2);inventory.berries=(inventory.berries||0)+berries;inventory.fiber=(inventory.fiber||0)+1;
- removeNode(node);sfxForPickup('berries');toast(`获得浆果 ×${berries}、植物纤维 ×1`);renderInventory();updateHud();return true;
+ const berries=2+Math.floor(Math.random()*2);releaseLoot(node.group.position,{berries,fiber:1});removeNode(node);sfx('pickup');return true;
 }
 function damageTarget(){
  if(!gameInputActive()||attackCooldown>0)return;
  attackCooldown=.34;
  const target=getRayTarget();if(!target)return;
  const node=target.node;
- if(node.kind==='pickup'){collectPickupNode(node);return;}
+ if(node.kind==='pickup'){if(node.rooted||node.seedGrass)loosenNode(node);return;}
  if(node.kind==='fallenTree'){cutFallenTree(node,false,target.point);return}
  if(node.kind==='fallingTree')return;
  if(node.kind==='log'){
-  if(quickSlots[selectedSlot]!=='axe'||(inventory.axe||0)<=0){toast('加工短木段需要手持石斧');return}
-  node.hp-=1.3;sfx(node.kind==='bamboo'?'bamboo':'chop');
+  const axe=quickSlots[selectedSlot]==='axe'&&inventory.axe>0;node.hp-=node.length<=3.85?node.hp:axe?2.6:1.3;sfx('chop',target.point||node.group.position);
   if(node.hp<=0){
-   if(node.length>2.25){const axis=logAxis(node),p=node.group.position;for(const sign of [-1,1])makeLogPiece(p.x+axis.x*sign*node.length*.252,p.z+axis.z*sign*node.length*.252,node.length*.49,node.group.rotation.y)}
-   else{inventory.wood=(inventory.wood||0)+Math.max(1,Math.ceil(node.length));inventory.woodPlank=(inventory.woodPlank||0)+1}
+   const p=node.group.position;
+   if(node.length>3.85){const axis=logAxis(node);for(const sign of [-1,1]){const part=makeLogPiece(p.x+axis.x*sign*node.length*.25,p.z+axis.z*sign*node.length*.25,node.length*.50,node.group.rotation.y);settleLog(part)}}
+   else releaseLoot(p,{wood:Math.max(1,Math.ceil(node.length)),woodPlank:1});
    forgetLog(node);cancelPrimary();toast('木段已处理');renderInventory();updateHud();saveGame(true);
   }return;
  }
  if(node.kind==='bamboo'){
   node.hp-=1;sfx(node.kind==='bamboo'?'bamboo':'chop');
-  if(node.hp<=0){const qty=1+Math.floor(Math.random()*2);inventory.bambooSegment=(inventory.bambooSegment||0)+qty;removeNode(node);toast(`获得竹节 ×${qty}`);renderInventory();updateHud()}
+  if(node.hp<=0){const qty=1+Math.floor(Math.random()*2);releaseLoot(node.group.position,{bambooSegment:qty});removeNode(node);toast('竹节已落地');renderInventory();updateHud()}
   return;
  }
  if(node.kind==='tree'){
@@ -4160,15 +4322,14 @@ function damageTarget(){
   if(node.hp<=0)beginTreeFall(node);
  }else if(node.kind==='rock'){
   const power=quickSlots[selectedSlot]==='pickaxe'&&inventory.pickaxe>0?1.7:.45;node.hp-=power;sfx('stone');
-  if(node.hp<=0){const qty=2+Math.floor(Math.random()*3);inventory.stone+=qty;removeNode(node);toast(`获得石头 ×${qty}`)}
+  if(node.hp<=0){const qty=2+Math.floor(Math.random()*3);releaseLoot(node.group.position,{stone:qty});removeNode(node);toast('碎石已落地')}
  }else if(node.kind==='bush'){harvestBushNode(node);return;
  }else if(node.kind==='animal'){
   const a=node.animal;
-  if(a.dead){collectAnimal(a);return}
-  const dmg=quickSlots[selectedSlot]==='spear'&&inventory.spear>0?34:7;
-  a.hp-=dmg;sfx('animal');a.aggroTimer=24;
-  if(a.hp<=0){downAnimal(a);cancelPrimary();toast(wildlife[a.type].name+'已倒下 · 瞄准后收取')}
-
+  if(a.dead)return;
+  const spear=quickSlots[selectedSlot]==='spear'&&inventory.spear>0;
+  if(target.distance>(spear?4.1:2.75))return;
+  hurtAnimal(a,spear?34:7);if(a.dead)cancelPrimary();
  }
  renderInventory();updateHud();
 }
@@ -4262,7 +4423,8 @@ function makePlacementGhost(type){
  const g=new THREE.Group();
  const mat=new THREE.MeshBasicMaterial({color:0x46e78d,transparent:true,opacity:.38,depthWrite:false,side:THREE.DoubleSide});
  const add=(geo,x,y,z,rx=0,ry=0,rz=0)=>{const m=new THREE.Mesh(geo,mat);m.position.set(x,y,z);m.rotation.set(rx,ry,rz);g.add(m);return m};
- if(type==='chickenCoop'){add(new THREE.BoxGeometry(2.9,1.10,2.35),0,.55,0);add(new THREE.BoxGeometry(1.3,.16,1.4),.65,1.25,0)}else if(type==='campfire'){
+ if(type==='bed'){add(new THREE.BoxGeometry(1.02,.21,2.03),0,.37,0);add(new THREE.BoxGeometry(.80,.13,.42),0,.53,-.72);for(const x of [-.44,.44])for(const z of [-.89,.89])add(new THREE.BoxGeometry(.11,.3,.11),x,.15,z)}
+ else if(type==='chickenCoop'){add(new THREE.BoxGeometry(2.9,1.10,2.35),0,.55,0);add(new THREE.BoxGeometry(1.3,.16,1.4),.65,1.25,0)}else if(type==='campfire'){
   for(let i=0;i<7;i++){const a=i/7*Math.PI*2,r=add(new THREE.DodecahedronGeometry(.34,0),Math.cos(a)*.72,.22,Math.sin(a)*.72);r.scale.set(1,.65,1)}
   for(let i=0;i<2;i++)add(new THREE.CylinderGeometry(.13,.15,1.25,7),0,.22,0,0,i*.9,Math.PI/2);
   add(new THREE.ConeGeometry(.32,1.05,10),0,.82,0);
@@ -4284,7 +4446,8 @@ function makePlacementGhost(type){
 function updatePlacementHint(){
  const el=$('placementHint');if(!el)return;
  let message='';
- if(carryState.active){const c=carryState;message=timberModes[c.mode]+' · '+(c.reason||c.snap||'可以放置')+' · '+(isTouchMode?'摆法 / 旋转 · 点动作键放置':'T 切换摆法 · R 旋转 15° · 左键放置 · 右键取消');$('logMode').textContent='摆法 · '+timberModes[c.mode]}
+ if(carryState.active){const c=carryState;message=timberModes[c.mode]+' · '+(c.reason||c.snap||'可以放置')+' · '+(isTouchMode?'对齐 / 摆法 / 旋转 · 搬运键放置 · 动作键取消':'E 对齐或换边 · 转动视角解锁 · 右键放置 · 左键取消 · T 摆法 · R 旋转');$('logMode').textContent='摆法 · '+timberModes[c.mode]}
+ else if(buildingGhost?.visible&&buildingGhost.userData.itemId==='bed')message=(buildingGhost.userData.valid?'绿影 · 可放床':'红影 · 请选择平整干地')+' · '+(isTouchMode?'点动作键放床':'左键或右键放床')+' · 换快捷栏取消';
  else if(buildingGhost?.visible)message=`放置${itemNames[buildingGhost.userData.itemId]||'建筑'}：${buildingGhost.userData.valid?'绿色 · 可以放置':'红色 · 位置不合适'} · 左键确认 · 右键取消`;
 
  el.textContent=message;el.classList.toggle('active',!!message);
@@ -4298,7 +4461,7 @@ function makeWorkBenchModel(x,z,yaw=0){
  g.position.set(x,heightAt(x,z),z);g.rotation.y=yaw;g.traverse(o=>{if(o.isMesh){o.castShadow=false;o.receiveShadow=false}});scene.add(g);return g;
 }
 function makeBuildObject(type,x,z,yaw=0){
- if(type==='chickenCoop'){const m=fieldModel('coop');m.position.set(x,heightAt(x,z),z);m.rotation.y=yaw;scene.add(m);return m}
+ if(type==='chickenCoop'||type==='bed'){const m=fieldModel(type==='bed'?'bed':'coop');m.position.set(x,heightAt(x,z),z);m.rotation.y=yaw;scene.add(m);return m}
  if(type==='workbenchKit')return makeWorkBenchModel(x,z,yaw);
  const g=new THREE.Group();let m;
  if(type==='woodenWall'){m=new THREE.Mesh(new THREE.BoxGeometry(3.3,2.9,.22),mats.wood);m.position.y=1.45;g.add(m);
@@ -4313,7 +4476,15 @@ function fieldModel(key){
   const blob=(m,at,scale,rot=0)=>wildBlob(g,m,at,scale,rot,wildLowSphere);
   const beam=(a,b,r,m=wood)=>limbBetween(g,m,a,b,r,r*.83);
   const board=(x,y,z,sx,sy,sz,m=wood)=>{const o=new THREE.Mesh(new THREE.BoxGeometry(sx,sy,sz),m);o.position.set(x,y,z);g.add(o);return o};
-  if(key==='grillDeck'){
+  if(key==='bed'){
+   for(const x of [-.44,.44])for(const z of [-.89,.89])beam([x,0,z],[x,.37,z],.071);
+   for(const x of [-.46,.46])beam([x,.29,-1.04],[x,.29,1.04],.074);for(const z of [-.93,.93])beam([-.50,.29,z],[.50,.29,z],.071);
+   board(0,.37,0,.99,.16,1.99,wildMat(0xc6b99c));board(0,.472,.25,1.01,.052,1.43,wildMat(0x798a75));
+   for(const z of [-.36,.86])board(0,.505,z,1.01,.012,.055,wildMat(0xa7ad8b));
+   blob(wildMat(0xdacfb4),[0,.51,-.72],[.43,.112,.226]);
+  }else if(key==='wool'){
+   for(let i=0;i<12;i++){const a=i*2.4;blob(wildMat(i%3?0xd9ceb7:0xbcb099),[.074*Math.cos(a),.07+.037*Math.sin(i),.069*Math.sin(a)],[.082,.076,.085])}
+  }else if(key==='grillDeck'){
    for(const x of [-.67,.67])for(const z of [-.42,.42])beam([x*1.10,.09,z*1.14],[x,.94,z],.055);
    for(const z of [-.43,.43])beam([-.73,.90,z],[.73,.90,z],.052);
    for(let i=-4;i<=4;i++)beam([i*.15,.934,-.48],[i*.15,.934,.48],.028);
@@ -4354,7 +4525,7 @@ function fieldModel(key){
  }return fieldTemplates.get(key).clone();
 }
 function makeFieldHeld(id){const key=id==='chickenCoop'?'coop':id==='grill'?'grillDeck':id,model=fieldModel(key);
- if(key==='coop'||key==='grillDeck')model.scale.setScalar(key==='coop'?.13:.26);
+ if(key==='bed'){model.scale.setScalar(.21);model.rotation.y=.50}if(key==='coop'||key==='grillDeck')model.scale.setScalar(key==='coop'?.13:.26);
  model.position.y=key==='bow'?.10:.13;if(key==='bow'){model.rotation.z=-.18;model.position.x=.05}
  if(key==='arrow')model.rotation.x=-.80;return model;
 }
@@ -4448,10 +4619,9 @@ function seedForageChunk(cx,cz,group,nodes){
   g.userData.node=n;nodes.push(n);resourceRoots.push(n);
  }
 }
-function collectSeedGrass(n){inventory.fiber=(inventory.fiber||0)+1;if(n.drop)inventory[n.seedGrass]++;
- collectedPickups.add(n.spawnId);removeNode(n);sfx('pickup');toast(n.drop?'获得植物纤维和'+itemNames[n.seedGrass]:'获得植物纤维，穗里还没有成熟种子');updateHud();renderInventory();saveGame(true)}
-
-
+function collectSeedGrass(n){
+ releaseLoot(n.group.position,{fiber:1,[n.seedGrass]:n.drop?1:0});collectedPickups.add(n.spawnId);removeNode(n);sfx('pickup');saveGame(true);
+}
 const fieldRay=new THREE.Vector3();
 function plantingPoint(){
  camera.getWorldDirection(fieldRay);if(fieldRay.y>-.13)return null;
@@ -4471,6 +4641,9 @@ function fieldAim(hit){
   for(let t=.48;t<d-.32;t+=.48)if(groundHeightAt(origin.x+fieldRay.x*t,origin.z+fieldRay.z*t)>origin.y+fieldRay.y*t+.08)return;
   best={kind,data,score};
  }
+ for(const b of craftedWorldProps){if(b.type==='bed'||b.type==='workbenchKit'){
+  const y=heightAt(b.x,b.z);if(b.type==='bed'){for(const z of [-.59,0,.59])candidate('bed',b,b.x+Math.sin(b.yaw)*z,y+.40,b.z+Math.cos(b.yaw)*z,.59)}
+  else candidate('bench',b,b.x,y+.77,b.z,1.05)}}
  for(const f of fires){const v=f.group.position;candidate('fire',f,v.x,v.y+(f.rack?.76:.47),v.z,1.06)}
  for(const [list,type,up,radius] of [[settlement.plots,'plot',.31,.64],[settlement.nests,'nest',.15,.51],[settlement.coops,'coop',.65,1.32]]){
   for(const p of list)if(Math.abs(p.x-origin.x)<6&&Math.abs(p.z-origin.z)<6)candidate(type,p,p.x,heightAt(p.x,p.z)+up,p.z,radius)}
@@ -4482,20 +4655,22 @@ function fieldHintFor(t,id){
  const d=t.data,tap=isTouchMode?'点动作键':'左键',e=isTouchMode?'交互':'E';
  if(t.kind==='fire'){const slots=d.slots||[],capacity=d.rack?4:2,done=slots.filter(s=>s.left<=0).length;
   if(id==='grill'&&!d.rack)return tap+' · 在篝火上架设烤架';
-  const pick=done?'　'+e+' · 收取熟食':'';
+  const pick=done?'　空手点按可取熟食':'';
   if(cookResult[id])return (slots.length>=capacity?'烤位已满':tap+' · 放一份'+itemNames[id])+'　'+slots.length+'/'+capacity+pick;
-  if(done)return e+' · 收取熟食 ×'+done;
+  if(done)return tap+' · 取下熟食 ×'+done;
   if(slots.length)return (d.fuel>0?'烤制中 · '+Math.ceil(Math.min(...slots.map(s=>s.left)))+' 秒':'火已熄灭')+'　'+e+' · 添柴';
   return e+' · 添柴　手持生鱼、生肉或蛋可烤制';
  }
- if(t.kind==='plot')return plotStage(d)===2?e+' · 收获'+itemNames[crops[d.seed].produce]:id==='waterFlask'&&!d.boost?tap+' · 浇水':itemNames[d.seed]+' · '+(plotStage(d)===0?'幼苗':'生长中');
- if(t.kind==='nest')return d.eggs||d.feathers?e+' · 收集巢里的蛋和落羽':'空巢';
+ if(t.kind==='bed')return tap+' · 设置重生点'+(gameTime>=20||gameTime<6?'并睡到天亮':'');
+ if(t.kind==='bench')return isTouchMode?'搬运 / 交互键 · 制作背包':'右键 · 打开制作背包';
+ if(t.kind==='plot')return plotStage(d)===2?tap+' · 收获'+itemNames[crops[d.seed].produce]:id==='waterFlask'&&!d.boost?tap+' · 浇水':itemNames[d.seed]+' · '+(plotStage(d)===0?'幼苗':'生长中');
+ if(t.kind==='nest')return d.eggs||d.feathers?tap+' · 翻找巢里的蛋和落羽':'空巢';
  if(t.kind==='arrow')return e+' · 拾回羽箭';
  if(t.kind==='coop'){
   if(id==='egg')return tap+' · 孵化一枚鸡蛋　'+(d.hens+d.brood.length)+'/4';
   if(id==='grain'||id==='wheatSeed')return tap+' · 添加饲料　'+d.feed+'/12　'+e+' · 引鸡入舍';
-  if(id==='axe'&&d.hens)return e+' · 收取一只成鸡';
-  return '丛林鸡 '+d.hens+'/4　'+(d.eggs?e+' · 收取鸡蛋 ×'+d.eggs:'鸡蛋 0')+'　饲料 '+d.feed+'/12';
+  if(id==='axe'&&d.hens)return tap+' · 处理一只成鸡';
+  return '丛林鸡 '+d.hens+'/4　'+(d.eggs?tap+' · 拿出鸡蛋 ×'+d.eggs:'鸡蛋 0')+'　饲料 '+d.feed+'/12';
  }return '';
 }
 let contextUsesHeld=false;
@@ -4503,15 +4678,21 @@ function fieldPrompt(hit){const id=quickSlots[selectedSlot],target=fieldAim(hit)
  contextUsesHeld=!!target&&(target.kind==='fire'&&!!cookResult[id]||target.kind==='coop'&&id==='egg'||target.kind==='plot'&&id==='waterFlask'&&!target.data.boost&&plotStage(target.data)!==2);
  if(carryState.active||buildSelection||buildingGhost?.visible)return '';
  if(target)return fieldHintFor(target,id);
- if(hit?.node?.seedGrass)return (isTouchMode?'交互':'E')+' · 采集'+hit.node.label;
+ if(hit?.node?.seedGrass)return (isTouchMode?'点动作键':'左键')+' · 采集'+hit.node.label;
  if(crops[id])return plantingPoint()?(isTouchMode?'点动作键':'左键')+' · 播种'+itemNames[id]:'对准一块平缓的空地播种';
+ if(id==='stone'&&inventory.stone)return bowDraw?'松开 · 投出石头':(isTouchMode?'按住动作键':'按住左键')+' · 瞄准投石';
  if(id==='bow')return bowDraw?(isTouchMode?'松开动作键':'松开左键')+' · 射箭':(isTouchMode?'按住动作键':'按住左键')+' · 拉弓　羽箭 '+(inventory.arrow||0);
  if(id==='grill')return '手持烤架对准附近的营火';return '';
 }
 function fieldChanged(words){sfx('pickup');toast(words);updateFarmVisuals();renderInventory();updateHud();saveGame(true)}
 function fieldPrimary(){
- const id=quickSlots[selectedSlot];if(!id||!(inventory[id]>0))return false;
- if(id==='bow'){startBow();return true}
+ const id=quickSlots[selectedSlot],focus=fieldAim(getRayTarget());
+ if(focus?.kind==='bed'){useBed(focus.data);return true}
+ if(focus?.kind==='nest'||focus?.kind==='plot'&&plotStage(focus.data)===2||
+  focus?.kind==='coop'&&!['egg','grain','wheatSeed'].includes(id)&&(focus.data.eggs||id==='axe'&&focus.data.hens)||
+  focus?.kind==='fire'&&(focus.data.slots||[]).some(s=>s.left<=0)&&!cookResult[id]&&id!=='grill'&&id!=='wood')return fieldInteract(focus,true);
+ if(!id||!(inventory[id]>0))return false;
+ if(id==='bow'||id==='stone'){startBow(id);return true}
  if(!['grill','rawFish','meat','egg','birdEgg','waterFlask','grain',...Object.keys(crops)].includes(id))return false;
  const hit=getRayTarget(),t=fieldAim(hit),r=t?.data;
  if(t?.kind==='fire'){
@@ -4534,15 +4715,17 @@ function fieldPrimary(){
  }
  if(id==='grill'){toast('对准营火安装烤架');return true}return false;
 }
-function fieldInteract(){
- const hit=getRayTarget(),t=fieldAim(hit);if(!t)return false;const p=t.data,id=quickSlots[selectedSlot];
+function fieldInteract(t=fieldAim(getRayTarget()),gather=false){
+ if(!t)return false;const p=t.data,id=quickSlots[selectedSlot],at={x:p.x,y:p.group?.position.y??heightAt(p.x,p.z),z:p.z};
+ if(t.kind==='fire')Object.assign(at,p.group.position);
+ if(!gather&&!(t.kind==='coop'&&(id==='grain'||id==='wheatSeed')))return false;
  if(t.kind==='fire'){const k=(p.slots||[]).findIndex(s=>s.left<=0);if(k<0||id==='wood')return false;
-  const s=p.slots.splice(k,1)[0],result=cookResult[s.item];inventory[result]=(inventory[result]||0)+1;updateCookVisual(p);fieldJournalMilestone('grilled');fieldChanged('收取'+itemNames[result]);return true}
+  const s=p.slots.splice(k,1)[0],result=cookResult[s.item];releaseLoot(at,{[result]:1});updateCookVisual(p);fieldJournalMilestone('grilled');fieldChanged('收取'+itemNames[result]);return true}
  if(t.kind==='arrow'){const j=landedArrows.indexOf(p);if(j>=0){landedArrows.splice(j,1);p.mesh?.removeFromParent();inventory.arrow++;fieldChanged('拾回羽箭')}return true}
  if(t.kind==='nest'){if(!p.eggs&&!p.feathers){toast('巢里暂时没有蛋或落羽');return true}
-  const egg=p.type==='chicken'?'egg':'birdEgg',a=p.eggs,b=p.feathers;inventory[egg]+=a;inventory.feather+=b;p.eggs=p.feathers=0;fieldChanged('收集'+itemNames[egg]+' ×'+a+'、落羽 ×'+b);return true}
+  const egg=p.type==='chicken'?'egg':'birdEgg',a=p.eggs,b=p.feathers;releaseLoot(at,{[egg]:a,feather:b});p.eggs=p.feathers=0;fieldChanged('收集'+itemNames[egg]+' ×'+a+'、落羽 ×'+b);return true}
  if(t.kind==='plot'){if(plotStage(p)<2){toast('作物还在生长');return true}
-  const c=crops[p.seed];inventory[c.produce]+=c.count;inventory[p.seed]++;settlement.plots.splice(settlement.plots.indexOf(p),1);fieldJournalMilestone('harvest');fieldChanged('收获'+itemNames[c.produce]+' ×'+c.count+'，并留下一份种子');return true}
+  const c=crops[p.seed];releaseLoot(at,{[c.produce]:c.count,[p.seed]:1});settlement.plots.splice(settlement.plots.indexOf(p),1);fieldJournalMilestone('harvest');fieldChanged('收获'+itemNames[c.produce]+' ×'+c.count+'，并留下一份种子');return true}
  if(t.kind==='coop'){
   if(id==='grain'||id==='wheatSeed'){
    if(p.hens+p.brood.length>=4){toast('鸡舍已满');return true}
@@ -4550,52 +4733,207 @@ function fieldInteract(){
    if(!a){toast('手持麦粒，把一只野鸡引到鸡舍旁');return true}
    detachAnimal(a);a.group.removeFromParent();animalList.splice(animalList.indexOf(a),1);wildlifeLedger.set(a.spawnId,{id:a.spawnId,type:'chicken',harvested:true});p.hens++;inventory[id]--;fieldJournalMilestone('keeper');fieldChanged('丛林鸡已入舍');return true;
   }
-  if(id==='axe'&&p.hens){p.hens--;inventory.meat++;inventory.feather+=3;fieldChanged('收取鸡肉和三根飞羽');return true}
-  if(p.eggs){const n=p.eggs;p.eggs=0;inventory.egg+=n;fieldChanged('收取鸡蛋 ×'+n);return true}
+  if(id==='axe'&&p.hens){p.hens--;const a=createWildlife('chicken',p.x+1.6,p.z,Math.random);a.spawnId='coop-bird:'+(++settlement.n);scene.add(a.group);animalList.push(a);downAnimal(a);fieldChanged('成鸡已倒下 · 长按处理');return true}
+  if(p.eggs){const n=p.eggs;p.eggs=0;releaseLoot(at,{egg:n});fieldChanged('收取鸡蛋 ×'+n);return true}
   toast('鸡舍有 '+p.hens+' 只鸡，'+p.brood.length+' 枚蛋正在孵化');return true;
  }return false;
 }
 
-let bowDraw=null;const flyingArrows=[],landedArrows=[],arrowRay=new THREE.Raycaster(),bowForward=new THREE.Vector3(0,0,-1);
-function startBow(){if(!inventory.arrow){toast('需要羽箭，可用背包配方制作');return}
- if(!bowDraw){bowDraw={start:performance.now(),slot:selectedSlot};if(audioCtx&&soundEnabled)tone(153,.09,'triangle',.025,-48)}}
-function releaseBow(){
- const draw=bowDraw;bowDraw=null;if(!draw||!gameInputActive()||quickSlots[selectedSlot]!=='bow'||selectedSlot!==draw.slot||!inventory.arrow)return;
- const t=(performance.now()-draw.start)/1000;if(t<.14)return;
- const strength=clamp((t-.14)/.80,0,1),dir=new THREE.Vector3();camera.getWorldDirection(dir);
- const mesh=fieldModel('arrow'),pos=camera.position.clone().addScaledVector(dir,.52);mesh.position.copy(pos);mesh.quaternion.setFromUnitVectors(bowForward,dir);scene.add(mesh);
- inventory.arrow--;flyingArrows.push({mesh,pos,vel:dir.multiplyScalar(26+strength*36),damage:16+strength*31,age:0});
- if(soundEnabled&&audioCtx){noiseSound(.065,.11,1950);tone(168,.105,'triangle',.05,-90)}updateHud();
+let bowDraw=null,lastTrace=null;
+const flyingArrows=[],landedArrows=[],arrowRay=new THREE.Raycaster(),bowForward=new THREE.Vector3(0,0,-1);
+const aimPositions=new Float32Array(3*165),aimGeometry=new THREE.BufferGeometry();
+aimGeometry.setAttribute('position',new THREE.BufferAttribute(aimPositions,3).setUsage(THREE.DynamicDrawUsage));aimGeometry.setDrawRange(0,0);
+const aimLine=new THREE.Line(aimGeometry,new THREE.LineBasicMaterial({color:0xf5ddb0,transparent:true,opacity:.73,depthWrite:false}));
+const aimMark=new THREE.Mesh(new THREE.RingGeometry(.19,.29,28),new THREE.MeshBasicMaterial({color:0xffdc92,side:THREE.DoubleSide,transparent:true,opacity:.92,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2}));
+aimLine.frustumCulled=false;aimLine.visible=aimMark.visible=false;scene.add(aimLine,aimMark);
+function clearTrace(){aimLine.visible=aimMark.visible=false;lastTrace=null}
+function startBow(id=quickSlots[selectedSlot]){
+ const ammo=id==='stone'?'stone':'arrow';if(!(inventory[ammo]>0)){toast('背包里没有羽箭');return}
+ if(!bowDraw){bowDraw={id,ammo,start:performance.now(),slot:selectedSlot};if(id==='bow'&&audioCtx&&soundEnabled)tone(153,.09,'triangle',.025,-48);updateTrajectory(performance.now())}
 }
-function finishArrow(a,land){
- if(!land){a.mesh.removeFromParent();return}
- const p=a.pos;a.mesh.position.copy(p);landedArrows.push({x:p.x,y:p.y,z:p.z,mesh:a.mesh});if(landedArrows.length>32)landedArrows.shift().mesh.removeFromParent();
+function shotState(now){
+ const draw=bowDraw,stone=draw.id==='stone',charge=clamp((now-draw.start-70)/(stone?650:800),0,1),dir=new THREE.Vector3();
+ camera.getWorldDirection(dir);const origin=camera.position.clone().addScaledVector(dir,.42);
+ return {id:draw.ammo,origin,velocity:dir.multiplyScalar(stone?8+charge*13:26+charge*36),gravity:stone?15:11.8,damage:stone?6+charge*10:16+charge*31,age:0,limit:7,charge};
+}
+function shotPoint(s,t,out){out.copy(s.origin).addScaledVector(s.velocity,t);out.y-=.5*s.gravity*t*t;return out}
+function nearbyShotTrunks(s){
+ const v=s.velocity,len=Math.hypot(v.x,v.z)||.001,ux=v.x/len,uz=v.z/len;
+ return resourceRoots.filter(n=>{if(n.kind!=='tree'||!n.alive||!n.group.visible)return false;const p=n.group.position,x=p.x-s.origin.x,z=p.z-s.origin.z,t=x*ux+z*uz;
+ return t>-.7&&t<len*s.limit+.7&&Math.abs(x*uz-z*ux)<.76});
+}
+function contactSurface(x,z){const h=groundHeightAt(x,z);if(h>3&&!nearWaterFeature(x,z,1))return h;return Math.max(h,waterSurfaceAt(x,z)??h)}
+function shotBlocked(s,p){
+ if(p.y<=contactSurface(p.x,p.z)+.055)return true;
+ return s.trunks.some(n=>{const q=n.group.position;return n.kind==='tree'&&n.alive&&(p.x-q.x)**2+(p.z-q.z)**2<.34**2&&p.y<q.y+(n.group.userData.treeHeight||8)*.76});
+}
+const pathProbe=new THREE.Vector3();
+function shotContact(s,t0,t1){
+ const span=(t1-t0)*(s.velocity.length()+s.gravity*t1);
+ const n=Math.max(1,Math.ceil(span/.64));let lo=t0;
+ for(let i=1;i<=n;i++){let hi=t0+(t1-t0)*i/n;
+  if(shotBlocked(s,shotPoint(s,hi,pathProbe))){for(let k=0;k<6;k++){const m=(lo+hi)*.5;if(shotBlocked(s,shotPoint(s,m,pathProbe)))hi=m;else lo=m}return hi}
+  lo=hi;
+ }return null;
+}
+function updateTrajectory(now){
+ if(!bowDraw||!gameInputActive()||quickSlots[selectedSlot]!==bowDraw.id)return clearTrace();
+ const s=shotState(now);
+ if(lastTrace&&(now-lastTrace.now<90||lastTrace.s.charge===s.charge&&lastTrace.s.origin.distanceToSquared(s.origin)<.001&&lastTrace.s.velocity.distanceToSquared(s.velocity)<.003))return;
+ s.trunks=nearbyShotTrunks(s);lastTrace={s,now};const v=new THREE.Vector3();let count=0,hit=null;
+ function add(t){shotPoint(s,t,v);v.toArray(aimPositions,count++*3)}
+ add(0);for(let t=0;t<s.limit-.0001;t+=.065){const end=Math.min(s.limit,t+.065);hit=shotContact(s,t,end);
+  if(hit!==null){add(hit);break}add(end)}
+ aimGeometry.attributes.position.needsUpdate=true;aimGeometry.setDrawRange(0,count);aimLine.visible=true;aimMark.visible=hit!==null;
+ if(hit!==null){aimMark.position.copy(v);aimMark.position.y+=.035;
+  const n=new THREE.Vector3(contactSurface(v.x-.23,v.z)-contactSurface(v.x+.23,v.z),.46,contactSurface(v.x,v.z-.23)-contactSurface(v.x,v.z+.23)).normalize();
+  aimMark.quaternion.setFromUnitVectors(new THREE.Vector3(0,0,1),n)}
+}
+function releaseBow(){
+ const d=bowDraw;if(!d)return;const now=performance.now();
+ const good=gameInputActive()&&quickSlots[selectedSlot]===d.id&&selectedSlot===d.slot&&inventory[d.ammo]>0&&now-d.start>=70;
+ const s=good?shotState(now):null;bowDraw=null;clearTrace();if(!s)return;
+ s.trunks=nearbyShotTrunks(s);s.mesh=s.id==='arrow'?fieldModel('arrow'):dropModel('stone');if(s.id==='stone')s.mesh.scale.multiplyScalar(.65);
+ s.mesh.position.copy(s.origin);s.mesh.quaternion.setFromUnitVectors(bowForward,s.velocity.clone().normalize());s.pos=s.origin.clone();scene.add(s.mesh);
+ inventory[s.id]--;flyingArrows.push(s);if(audioCtx&&soundEnabled){noiseSound(.08,.09,s.id==='arrow'?1900:760);if(s.id==='arrow')tone(168,.105,'triangle',.05,-90)}updateHud();
 }
 function updateArrowFlight(dt){
- for(let i=flyingArrows.length-1;i>=0;i--){const a=flyingArrows[i];a.age+=dt;a.vel.y-=11.8*dt;
-  const from=a.pos,to=from.clone().addScaledVector(a.vel,dt),delta=to.clone().sub(from),length=delta.length();if(!length)continue;
-  delta.divideScalar(length);arrowRay.set(from,delta);arrowRay.near=0;arrowRay.far=length;
-  let nearest=length,animal=null,land=false;
-  const steps=Math.max(1,Math.ceil(length/.30));
-  for(let k=1;k<=steps;k++){const s=length*k/steps,x=from.x+delta.x*s,z=from.z+delta.z*s,y=from.y+delta.y*s;
-   const floor=groundHeightAt(x,z),blocked=placementAnchors.some(o=>o.kind==='tree'&&Math.abs(x-o.x)<.70&&Math.abs(z-o.z)<.70&&Math.hypot(x-o.x,z-o.z)<Math.min(.64,o.r*.27)&&y<floor+6);
-   if(y<floor+.07||blocked){nearest=s;land=true;break}}
-  for(const other of animalList){if(other.dead||other.harvested||!other.group.visible||other.group.position.distanceToSquared(from)>(length+4)**2)continue;
-   other.group.updateWorldMatrix(true,true);const hit=arrowRay.intersectObject(other.group,true)[0];if(hit&&hit.distance<nearest){nearest=hit.distance;animal=other;land=false}}
-  a.pos.addScaledVector(delta,nearest);a.mesh.position.copy(a.pos);a.mesh.quaternion.setFromUnitVectors(bowForward,delta);
-  if(animal||land||a.age>7){
-   if(animal){animal.hp-=a.damage;animal.aggroTimer=16;if(animal.hp<=0){downAnimal(animal);toast(wildlife[animal.type].name+'已倒下')}else toast('命中'+wildlife[animal.type].name);if(soundEnabled&&audioCtx)noiseSound(.07,.09,480)}
-   if(land)a.pos.y=Math.max(a.pos.y,groundHeightAt(a.pos.x,a.pos.z)+.07);
-   finishArrow(a,land);flyingArrows.splice(i,1);
+ if(bowDraw)updateTrajectory(performance.now());
+ for(let i=flyingArrows.length-1;i>=0;i--){
+  const s=flyingArrows[i],end=Math.min(s.limit,s.age+dt),land=shotContact(s,s.age,end);
+  const to=shotPoint(s,land??end,new THREE.Vector3()),v=to.clone().sub(s.pos),distance=v.length();let target=null,best=distance;
+  if(distance>.00001){
+   v.divideScalar(distance);arrowRay.set(s.pos,v);arrowRay.near=0;arrowRay.far=distance;
+   for(const a of animalList){if(a.dead||a.harvested||!a.group.visible||a.group.position.distanceToSquared(s.pos)>(distance+4)**2)continue;
+    a.group.updateWorldMatrix(true,true);const hit=arrowRay.intersectObject(a.group,true)[0];if(hit&&hit.distance<=best){best=hit.distance;target=a}}
+   s.pos.addScaledVector(v,best);s.mesh.position.copy(s.pos);
+   if(s.id==='arrow')s.mesh.quaternion.setFromUnitVectors(bowForward,v);else s.mesh.rotation.x+=dt*11;
+  }
+  s.age=end;
+  if(target||land!==null||end>=s.limit){s.mesh.removeFromParent();flyingArrows.splice(i,1);
+   if(target)hurtAnimal(target,s.damage);
+   spawnDrop(s.id,1,s.pos.x,s.pos.z,{y:s.pos.y,vy:0,available:Date.now()+750});
   }
  }
 }
 
+const looseDrops=[],dropTemplates=new Map(),dropTarget=new THREE.Vector3();
+const DROP_LIFETIME=180000;
+let forageClock=0;
+function dropFloor(x,z){
+ const ground=groundHeightAt(x,z);
+ if(caveInside&&caveFloorAt(x,z)!==null)return ground;
+ if(ground>3&&!nearWaterFeature(x,z,1))return ground;
+ return Math.max(ground,waterSurfaceAt(x,z)??ground);
+}
+function dropModel(id){
+ if(!dropTemplates.has(id)){
+  const model=makeHeldModel(id),box=new THREE.Box3().setFromObject(model),pivot=new THREE.Group();
+  if(box.isEmpty()){const fallback=new THREE.Mesh(wildLowSphere,wildMat(0xb3a48b));fallback.scale.set(.16,.11,.12);model.add(fallback);box.setFromObject(model)}
+  const size=box.getSize(new THREE.Vector3()),center=box.getCenter(new THREE.Vector3()),k=(id==='arrow'?.65:id==='wood'||id==='woodPlank'?.61:.42)/Math.max(.01,size.x,size.y,size.z);
+  model.position.sub(center);pivot.add(model);pivot.scale.setScalar(k);dropTemplates.set(id,pivot);
+ }
+ return dropTemplates.get(id).clone();
+}
+function spawnDrop(id,count,x,z,options={}){
+ count=Math.floor(count);
+ if(!Object.hasOwn(itemNames,id)||!(count>0)||![x,z].every(Number.isFinite))return null;
+ const now=Date.now(),floor=dropFloor(x,z),expires=options.expires??now+DROP_LIFETIME;
+ if(expires<=now)return null;
+ const d={id,count,x,z,y:Math.max(floor+.26,options.y??floor+.4),floor,vx:options.vx??0,vy:options.vy??1.35,vz:options.vz??0,
+  settled:!!options.settled,expires,available:options.available??now+530,discard:!!options.discard,fromX:options.fromX??player.pos.x,fromZ:options.fromZ??player.pos.z,phase:Math.random()*6.28,mesh:null};
+ looseDrops.push(d);return d;
+}
+function releaseLoot(p,contents){
+ for(const [id,qty] of Object.entries(contents)){
+  if(!qty)continue;
+  const a=Math.random()*2*Math.PI;
+  spawnDrop(id,qty,p.x+Math.cos(a)*.18,p.z+Math.sin(a)*.18,{y:p.y+.48,vx:Math.cos(a)*.85,vz:Math.sin(a)*.85,vy:1.8});
+ }
+}
+function removeDrop(d,i){d.mesh?.removeFromParent();looseDrops.splice(i,1)}
+function remainingDrops(){
+ const now=Date.now();return looseDrops.filter(d=>d.expires>now).map(({id,count,x,y,z,settled,expires,available,discard,fromX,fromZ,vx,vy,vz})=>({id,count,x,y,z,settled,expires,available,discard,fromX,fromZ,vx,vy,vz}));
+}
+function restoreDrops(){for(const d of savedAtLoad?.looseDrops||[])if(d&&Number.isFinite(d.expires)&&Number.isFinite(d.y))spawnDrop(d.id,d.count,d.x,d.z,d)}
+function loosenNode(n){
+ if(!n?.alive||n.kind!=='pickup')return false;
+ if(n.seedGrass){collectSeedGrass(n);return true}
+ const p=n.group.position;
+ if(n.spawnId)collectedPickups.add(n.spawnId);
+ if(n.patchId){saltHarvest.set(n.patchId,fieldJournalState.day);fieldJournalMilestone('isle_cargo')}
+ spawnDrop(n.itemId,n.qty||1,p.x,p.z,{y:p.y+.32,settled:!n.rooted,vy:n.rooted?1.6:0,available:Date.now()+(n.rooted?450:80)});
+ removeNode(n);return true;
+}
+function updateLooseDrops(dt){
+ const now=Date.now(),p=player.pos,active=gameInputActive(),got=new Map();
+ if(active&&(forageClock-=dt)<=0){
+  forageClock=.38;
+  for(let i=resourceRoots.length-1;i>=0;i--){const n=resourceRoots[i];if(!n.alive||n.kind!=='pickup'||n.rooted||n.seedGrass||!objectVisibleInScene(n.group))continue;
+   const v=n.group.position;if(Math.abs(v.y-p.y)<7&&(v.x-p.x)**2+(v.z-p.z)**2<90)loosenNode(n);
+  }
+ }
+ dropTarget.set(p.x,p.y-player.eyeHeight*.55,p.z);
+ for(let i=looseDrops.length-1;i>=0;i--){
+  const d=looseDrops[i];if(now>=d.expires){removeDrop(d,i);continue}
+  const near=(d.x-p.x)**2+(d.z-p.z)**2;
+  if(near>62*62){if(d.mesh){d.mesh.removeFromParent();d.mesh=null}continue}
+  if(!d.mesh){d.mesh=dropModel(d.id);scene.add(d.mesh)}
+  if(active&&!d.settled){
+   d.x+=d.vx*dt;d.z+=d.vz*dt;d.vy-=12.5*dt;d.y+=d.vy*dt;d.floor=dropFloor(d.x,d.z);
+   if(d.y<=d.floor+.30&&d.vy<=0){d.settled=true;d.y=d.floor+.30;d.vx=d.vy=d.vz=0}
+  }
+  const t=performance.now()*.001+d.phase,hover=d.settled?.11*Math.sin(t*2.4):0;
+  if(d.discard&&(near>2.65**2||Math.hypot(p.x-d.fromX,p.z-d.fromZ)>.65))d.discard=false;
+  const dist=Math.hypot(d.x-dropTarget.x,d.y-dropTarget.y,d.z-dropTarget.z);
+  if(active&&now>=d.available&&!d.discard&&(dist<2.25||d.drawing&&dist<3.2)){
+   d.drawing=true;d.settled=true;const k=Math.min(1,dt*(8+3/(dist+.1)));
+   d.x=lerp(d.x,dropTarget.x,k);d.y=lerp(d.y,dropTarget.y,k);d.z=lerp(d.z,dropTarget.z,k);
+   if(dist<.32){inventory[d.id]=(inventory[d.id]||0)+d.count;got.set(d.id,(got.get(d.id)||0)+d.count);removeDrop(d,i);continue}
+  }else if(d.drawing){d.drawing=false;d.settled=false;d.vy=0}
+  d.mesh.position.set(d.x,d.y+(d.drawing?0:hover),d.z);d.mesh.rotation.y=t*1.24;
+ }
+ if(got.size){sfxForPickup(got.keys().next().value);toast([...got].map(([id,n])=>itemNames[id]+' +'+n).join('　'));updateHud();if(inventoryOpen)renderInventory()}
+}
+function discardItem(id,count){
+ if(!inventoryOpen||!Object.hasOwn(itemNames,id)||!(inventory[id]>0))return;
+ const amount=Math.min(inventory[id],Math.max(1,Math.floor(count)||1)),p=player.pos,dx=-Math.sin(player.yaw),dz=-Math.cos(player.yaw);
+ const d=spawnDrop(id,amount,p.x+dx*.55,p.z+dz*.55,{y:p.y-.18,vx:dx*3.5,vz:dz*3.5,vy:2,available:Date.now()+1250,discard:true});if(!d)return;
+ inventory[id]-=amount;if(!inventory[id]){for(const slot in gearState)if(gearState[slot]===id)gearState[slot]=null;if(buildSelection===id)buildSelection=null;selectedBagItemForTouch=null}
+ normalizeQuickSlots();renderInventory();updateHud();toast('丢出'+itemNames[id]+' ×'+amount);saveGame(true);
+}
+
+let homeBed=savedAtLoad?.homeBed||null;
+function installedBed(){return homeBed&&craftedWorldProps.find(b=>b.type==='bed'&&Math.abs(b.x-homeBed.x)<.02&&Math.abs(b.z-homeBed.z)<.02)}
+function restNotice(text){const el=$('restNotice');el.textContent=text;el.hidden=false;clearTimeout(restNotice.timer);restNotice.timer=setTimeout(()=>el.hidden=true,4500)}
+function useBed(b){
+ homeBed={x:b.x,z:b.z};
+ if(gameTime>=20||gameTime<6){
+  advanceSettlement(((7-gameTime+24)%24)*60);fieldJournalState.lastClock=5.99;fieldJournalState.scanTimer=0;gameTime=7;updateFieldJournal(0);
+  player.stamina=100;player.health=clamp(player.health+15,0,100);player.hunger=clamp(player.hunger-5,1,100);player.thirst=clamp(player.thirst-7,1,100);
+  restNotice('天亮了 · 已在这张床设置重生点');sfx('craft');
+ }else restNotice('重生点已设置 · 只有夜晚才能睡觉');
+ updateHud();saveGame(true);
+}
+function respawnAtBed(){
+ const b=installedBed();if(!b)return false;
+ let spot={x:b.x,z:b.z};
+ for(let i=0;i<12;i++){const a=b.yaw+Math.PI/2+i*Math.PI/6,x=b.x+Math.sin(a)*1.48,z=b.z+Math.cos(a)*1.48;
+  if(waterSurfaceAt(x,z)===null&&Math.abs(heightAt(x,z)-heightAt(b.x,b.z))<.85){spot={x,z};break}}
+ if(carryState.active)finishLogPlacement(false);riding=null;caveInside=null;flyMode=false;touchPaused=false;gameOver=false;poisonTime=0;damageCooldown=2.5;
+ player.health=100;player.hunger=65;player.thirst=70;player.stamina=100;player.inWater=false;player.onGround=true;player.vel.set(0,0,0);
+ player.pos.set(spot.x,heightAt(spot.x,spot.z)+player.eyeHeight,spot.z);player.pitch=0;player.yaw=b.yaw;camera.position.copy(player.pos);
+ const screen=$('pauseScreen');screen.style.display='none';screen.querySelector('h1').textContent='暂时休息';screen.querySelector('p').textContent='继续探索，或保存并退出。';$('resumeBtn').textContent='继续探索';
+ updateChunks();updateHud();saveGame(true);if(!isTouchMode)requestGamePointerLock();restNotice('已在羊毛床旁重生');return true;
+}
+
+
+function aimedWorkbench(hit){return fieldAim(hit)?.kind==='bench'}
 function nearWorkBench(){return craftedWorldProps.some(p=>p.type==='workbenchKit'&&Math.hypot(player.pos.x-p.x,player.pos.z-p.z)<4.8)}
 function updateBuildingPreview(){
  const selected=quickSlots[selectedSlot];
  const id=buildSelection||(selectedSlot!==placementCancelledSlot&&isPlaceableItem(selected)&&(inventory[selected]||0)>0?selected:null);
- if(!id||!gameInputActive()){
+ if(!id||!gameInputActive()||carryState.active){
   if(buildingGhost)buildingGhost.visible=false;
   updatePlacementHint();return;
  }
@@ -4616,6 +4954,13 @@ function updateBuildingPreview(){
  let valid=h>1.1&&slope<1.15&&!wet&&!occupied;
  if(id==='campfire')valid=valid&&slope<.85&&!nearbyWater;
  if(id==='chickenCoop')valid=valid&&slope<.88;
+ if(id==='bed'){
+  const a=player.yaw+buildingYawOffset,cs=Math.cos(a),sn=Math.sin(a);
+  for(const u of [-.49,.49])for(const v of [-1,1]){const xx=x+cs*u+sn*v,zz=z-sn*u+cs*v;
+   if(Math.abs(heightAt(xx,zz)-h)>.23||waterSurfaceAt(xx,zz)!==null)valid=false}
+  if([...logNodes].some(n=>{if(!n.alive)return false;const v=logAxis(n),p=n.group.position,s=clamp((x-p.x)*v.x+(z-p.z)*v.z,-n.length*.5,n.length*.5);
+    return Math.hypot(p.x+v.x*s-x,p.z+v.z*s-z)<1.0&&Math.abs(p.y+v.y*s-h)<.95}))valid=false;
+ }
  if(id==='shelterKit')valid=valid&&h>2&&slope<1.05&&!nearbyWater&&!['beach','wetland'].includes(biomeAt(x,z));
  buildingGhost.visible=true;
  buildingGhost.position.set(x,h,z);buildingGhost.rotation.y=player.yaw+buildingYawOffset;
@@ -4657,9 +5002,11 @@ function openWorldInteraction(node){
 function closeWorldInteraction(){interactionContext=false;$('worldContextPanel').style.display='none';if(started&&!gameOver&&!isTouchMode)requestGamePointerLock()}
 function worldRightClick(){
  if(inventoryOpen)return;
- if(carryState.active){finishLogPlacement(false);return}
+ if(!gameInputActive())return;
+ if(carryState.active){finishLogPlacement(true);return}
  const selected=quickSlots[selectedSlot];
- if(buildSelection||isPlaceableItem(selected)){
+ if(buildingGhost?.visible&&buildingGhost.userData.itemId==='bed'&&inventory.bed>0){placeSelectedBuilding();return}
+ if((buildSelection||isPlaceableItem(selected))&&buildingGhost?.visible){
   buildSelection=null;buildingYawOffset=0;
   if(isPlaceableItem(selected))placementCancelledSlot=selectedSlot;
   if(buildingGhost)buildingGhost.visible=false;
@@ -4668,29 +5015,15 @@ function worldRightClick(){
  const t=getRayTarget();if(t?.node.kind==='log'){carryLog(t.node);return}
  if(t&&['pickup','bush','bamboo','tree','rock','animal'].includes(t.node.kind))return;
  if(!gameInputActive()){if(interactionContext)closeWorldInteraction();return}
- if(nearWorkBench()){openInventory();return}
- if(t?.node.kind==='fallenTree'){cutFallenTree(t.node,true,t.point);return}
- openWorldInteraction(t?.node||null);
+ if(aimedWorkbench(t)){openInventory();return}
+ return;
 }
 
 function nearRiver(){const x=player.pos.x,z=player.pos.z,r=nearestRiver(x,z);return !!r&&r.distance<r.width+1.8&&heightAt(x,z)<r.y+.7&&player.pos.y<=r.y+2.7}
 function interact(){
  if(!gameInputActive())return;if(marineInteract()||fieldInteract())return;
  const target=getRayTarget();
- if(target){
-  const node=target.node;
-  if(node.kind==='pickup'){collectPickupNode(node);return;}
-  if(node.kind==='bush'){harvestBushNode(node);return;}
-  if(node.kind==='bamboo'){damageTarget();return;}
-  if(node.kind==='fallenTree'){cutFallenTree(node,true,target.point);return;}
-  if(node.kind==='animal'){
-   if(node.animal.dead){collectAnimal(node.animal);return}
-   toast('野生动物：长按左键攻击，倒下后按 E 收集');return;
-  }
-  if(['tree','rock','log','fallingTree'].includes(node.kind)){
-   toast(node.kind==='fallingTree'?'树木正在倒下，请稍候':'长按左键进行砍伐、开采或处理');return;
-  }
- }
+ if(target)return;
  const shelter=nearestShelter();
  if(shelter){
   if(gameTime>=22||gameTime<6){advanceSettlement(((7-gameTime+24)%24)*60);gameTime=7;player.stamina=100;player.health=clamp(player.health+12,0,100);player.hunger=clamp(player.hunger-5,0,100);player.thirst=clamp(player.thirst-7,0,100);sfx('craft');toast('你在棚屋里休息了一夜，天亮了');updateHud();saveGame()}
@@ -4701,7 +5034,7 @@ function interact(){
  if(fire){if(inventory.wood>0){inventory.wood--;fire.flame.visible=true;fire.fuel=Math.min(240,fire.fuel+45);toast('篝火已添加燃料');sfx('pickup')}else toast('需要木材作为燃料');renderInventory();return}
  const pond=nearestPond();
  if(pond||nearRiver()){
-  if(inventory.fishingSpear>0&&Math.random()<.42){inventory.rawFish=(inventory.rawFish||0)+1;sfx('pickup');toast('捕获了一条鱼');renderInventory()}
+  if(inventory.fishingSpear>0&&Math.random()<.42){releaseLoot(player.pos,{rawFish:1});sfx('pickup');toast('捕获了一条鱼');renderInventory()}
   else if(inventory.emptyFlask>0){inventory.emptyFlask--;inventory.waterFlask=(inventory.waterFlask||0)+1;toast('水壶已装满淡水');sfx('drink');renderInventory()}
   else{player.thirst=clamp(player.thirst+38,0,100);sfx('drink');toast('口渴得到缓解')}
   return;
@@ -4739,7 +5072,7 @@ function restoreBuiltStructures(){
    const model=createCampfireAt(b.x,b.z);fires.push({...model,fuel:100});builtStructures.push(b);
   }else if(b.type==='shelter'){
    const group=makeShelterModel(b.x,b.z,b.yaw||0);shelters.push({...b,group});builtStructures.push(b);
-  }else if(['chickenCoop','workbenchKit','woodenWall','woodenFloor'].includes(b.type)){
+  }else if(['bed','chickenCoop','workbenchKit','woodenWall','woodenFloor'].includes(b.type)){
    const group=makeBuildObject(b.type,b.x,b.z,b.yaw||0);craftedWorldProps.push({...b,group});builtStructures.push(b);
   }
  }
@@ -4778,13 +5111,17 @@ function actionSound(kind,finish=false){
  }else{noiseSound(kind==='wrap'?.16:.12,.14,finish?960:2550)}
 }
 function cancelPrimary(){
- bowDraw=null;miningPressed=false;
+ bowDraw=null;clearTrace();corpseWork=null;$('processMeter').hidden=true;miningPressed=false;
  if(heldUse){handReturn={pose:usePose(heldUse,performance.now()),time:performance.now()};heldUse=null}
  const h=$('heldUseHint');if(h){h.classList.remove('working');h.style.setProperty('--progress','0%')}
 }
 function beginPrimary(){
- if(!gameInputActive()||miningPressed||heldUse)return;
- if(carryState.active){finishLogPlacement(true);return}
+ if(!gameInputActive()||miningPressed||heldUse||corpseWork)return;
+ if(carryState.active){finishLogPlacement(false);return}
+ const aimed=getRayTarget();
+ if(aimed?.node.kind==='animal'&&aimed.node.animal.dead){startCorpseWork(aimed.node.animal);return}
+ if(aimed?.node.kind==='pickup'&&(aimed.node.rooted||aimed.node.seedGrass)&&!selectedHeldAction()&&!isPlaceableItem(quickSlots[selectedSlot])&&!['bow','stone'].includes(quickSlots[selectedSlot])){loosenNode(aimed.node);return}
+ if((buildSelection||isPlaceableItem(quickSlots[selectedSlot]))&&!carryState.active)updateBuildingPreview();
  if(!buildSelection&&marinePrimary())return;
  if(!buildSelection&&fieldPrimary())return;
  if(buildSelection&&placeSelectedBuilding())return;
@@ -4796,6 +5133,7 @@ function beginPrimary(){
  }
  if(placeSelectedBuilding())return;
  miningPressed=true;miningNext=performance.now()+360;
+ if(aimed?.node.kind==='animal'||aimed?.node.kind==='log')damageTarget();
 }
 function applyHeldItem(id){
  const a=heldActions[id];if(!a||!(inventory[id]>0))return;
@@ -4816,6 +5154,7 @@ function usePose(use,now){
  return {x:-.24*raised,y:(use.kind==='drink'?.27:.22)*raised+.025*beat*raised,z:.23*raised,rx:(use.kind==='drink'?.78:.25)*raised,rz:.40*raised+.07*beat*raised};
 }
 function tickPrimary(now){
+ if(corpseWork){tickCorpse(now);return}
  if(heldUse){
   const u=heldUse;if(u.done)return;
   if(!gameInputActive()||selectedSlot!==u.slot||quickSlots[selectedSlot]!==u.id||!(inventory[u.id]>0)){cancelPrimary();return}
@@ -4829,7 +5168,7 @@ function tickPrimary(now){
 function updateHeldPrompt(now){
  const el=$('heldUseHint'),action=selectedHeldAction(),enabled=gameInputActive()&&action&&!contextUsesHeld&&!carryState.active&&!buildSelection;
  el.hidden=!enabled;
- const tapLabel={raftKit:'放筏',leafSail:'装帆',rainCrock:'放瓮'}[quickSlots[selectedSlot]];const touchButton=$('taAttack'),label=tapLabel||(action?useGestures[action.kind].verb:'长按');if(touchButton.textContent!==label)touchButton.textContent=label;
+ const tapLabel=carryState.active?'取消':({stone:'投石',bow:'拉弓',bed:'放床',raftKit:'放筏',leafSail:'装帆',rainCrock:'放瓮'}[quickSlots[selectedSlot]]);const touchButton=$('taAttack'),label=tapLabel||(action?useGestures[action.kind].verb:'长按');if(touchButton.textContent!==label)touchButton.textContent=label;
  if(!enabled)return;
  const id=quickSlots[selectedSlot],u=heldUse,working=u&&!u.done&&u.id===id;
  const words=working?useGestures[u.kind].ongoing+' · '+itemNames[id]:(isTouchMode?'长按「'+label+'」':'长按左键')+' · '+(isTouchMode?'':label)+itemNames[id];
@@ -4847,7 +5186,7 @@ function normalizeQuickSlots(){const seen=new Set();for(let i=0;i<5;i++){const i
 normalizeQuickSlots();
 let bagOrder=Array.isArray(savedAtLoad?.bagOrder)?savedAtLoad.bagOrder:[],buildSelection=null,buildingYawOffset=0,placementCancelledSlot=-1,interactionContext=false;
 const wearableSlots={clothShirt:'chest',hidePants:'legs',hideBoots:'feet'};
-const placeableItems=new Set(['chickenCoop','campfire','shelterKit','workbenchKit','woodenWall','woodenFloor']);
+const placeableItems=new Set(['bed','chickenCoop','campfire','shelterKit','workbenchKit','woodenWall','woodenFloor']);
 function isPlaceableItem(id){return placeableItems.has(id)}
 function assignItemToQuickbar(id,slot=selectedSlot){
  cancelPrimary();
@@ -4870,7 +5209,7 @@ function useInventoryItem(id){
  if(wearableSlots[id])return equipGear(id);
  if(isPlaceableItem(id)){
   buildSelection=id;buildingYawOffset=0;placementCancelledSlot=-1;
-  toast(`已选择${itemNames[id]} · 左键放置，右键取消`);
+  toast(id==='bed'?'已选择羊毛床 · 点地面放置，切换快捷栏取消':`已选择${itemNames[id]} · 左键放置，右键取消`);
   closeInventory();updateHud();return;
  }
  if(isConsumableItem(id)){setBagItemHover(id);return}
@@ -4890,7 +5229,7 @@ function itemButton(id,count,where,index){
  const b=document.createElement('button');b.className='invSlot'+(id?'':' empty');b.dataset.where=where;b.dataset.index=index;
  if(id){
   b.innerHTML=itemIconSvg(id)+`<span class="slotCount">${count>1?count:''}</span>`;
-  b.title=itemNames[id]||id;b.draggable=true;
+  b.title=itemNames[id]||id;b.draggable=true;b.dataset.item=id;b.dataset.count=String(count);
   b.addEventListener('dragstart',e=>{
    e.dataTransfer.setData('text/plain',id);
    e.dataTransfer.setData('application/x-island-source',where);
@@ -5020,8 +5359,48 @@ function renderInventory(){
  updateCharacterPreview();
 }
 $('craftOneBtn').addEventListener('click',()=>{const r=matchCraftDraft();if(!r){toast('配方未匹配');return}if(!canCraft(r)){toast('材料不够');return}if(selectedLargeRecipe&&!nearWorkBench()){toast('大型配方需要靠近工作台');return}craft(r)});
-function openInventory(){if(!started||gameOver)return;cancelPrimary();inventoryOpen=true;document.body.classList.add('bagOpen');$('inventoryScreen').style.display='flex';renderInventory();if(document.pointerLockElement)document.exitPointerLock()}
-function closeInventory(){inventoryOpen=false;document.body.classList.remove('bagOpen');$('inventoryScreen').style.display='none';updateHud();if(started&&!gameOver&&!isTouchMode)requestGamePointerLock()}
+const bagOverlay=$('inventoryScreen'),bagPanel=bagOverlay.querySelector('.inventory');
+let bagDrag=null,fingerDrag=null,bagFocus=null,suppressBagClick=0;
+function outsideBag(x,y){
+ const r=bagPanel.getBoundingClientRect();return x<r.left||x>r.right||y<r.top||y>r.bottom;
+}
+function bagSource(el){
+ const slot=el.closest?.('.invSlot[data-item]');
+ return slot&&inventory[slot.dataset.item]>0?{id:slot.dataset.item,count:Math.min(32,+slot.dataset.count||1)}:null;
+}
+function clearBagDrag(){bagDrag=null;fingerDrag=null;bagOverlay.classList.remove('throwing');$('discardGhost').hidden=true}
+bagOverlay.addEventListener('focusin',e=>{const s=bagSource(e.target);if(s)bagFocus=s});
+bagOverlay.addEventListener('pointerover',e=>{const s=bagSource(e.target);if(s)bagFocus=s});
+bagOverlay.addEventListener('dragstart',e=>{if(fingerDrag){e.preventDefault();return}bagDrag=bagSource(e.target);if(bagDrag)bagFocus=bagDrag});
+bagOverlay.addEventListener('dragend',clearBagDrag);
+bagOverlay.addEventListener('dragover',e=>{if(!bagDrag)return;const out=outsideBag(e.clientX,e.clientY);bagOverlay.classList.toggle('throwing',out);if(out){e.preventDefault();e.dataTransfer.dropEffect='move'}});
+bagOverlay.addEventListener('drop',e=>{if(!bagDrag||!outsideBag(e.clientX,e.clientY))return;e.preventDefault();const s=bagDrag;clearBagDrag();discardItem(s.id,e.shiftKey?1:s.count)});
+bagOverlay.addEventListener('pointerdown',e=>{
+ suppressBagClick=0;if(e.pointerType==='mouse'||!e.isPrimary)return;const s=bagSource(e.target);if(!s)return;
+ bagFocus=s;fingerDrag={...s,pointer:e.pointerId,x:e.clientX,y:e.clientY,active:false,el:e.target.closest('.invSlot')};
+});
+bagOverlay.addEventListener('pointermove',e=>{
+ const f=fingerDrag;if(!f||e.pointerId!==f.pointer)return;
+ if(!f.active){if(Math.hypot(e.clientX-f.x,e.clientY-f.y)<12)return;f.active=true;f.el.setPointerCapture(e.pointerId);$('discardGhost').innerHTML=itemIconSvg(f.id);$('discardGhost').hidden=false}
+ e.preventDefault();$('discardGhost').style.transform='translate('+(e.clientX-24)+'px,'+(e.clientY-54)+'px)';bagOverlay.classList.toggle('throwing',outsideBag(e.clientX,e.clientY));
+});
+bagOverlay.addEventListener('pointerup',e=>{
+ const f=fingerDrag;if(!f||e.pointerId!==f.pointer)return;
+ if(!f.active){fingerDrag=null;return}
+ const out=outsideBag(e.clientX,e.clientY),target=document.elementFromPoint(e.clientX,e.clientY);
+ suppressBagClick=performance.now()+450;clearBagDrag();
+ if(out)discardItem(f.id,f.count);
+ else if(target?.closest('.invSlot[data-where="hotbar"]'))assignItemToQuickbar(f.id,+target.closest('.invSlot').dataset.index);
+ else if(target?.closest('.manualSlot')){const i=[...$('manualCraftGrid').children].indexOf(target.closest('.manualSlot'));if(i>=0){craftDraft[i]=f.id;selectedLargeRecipe=null;renderInventory()}}
+});
+bagOverlay.addEventListener('click',e=>{if(performance.now()<suppressBagClick){e.preventDefault();e.stopImmediatePropagation()}},true);
+bagOverlay.addEventListener('pointercancel',e=>{if(fingerDrag?.pointer===e.pointerId){fingerDrag=null;$('discardGhost').hidden=true;bagOverlay.classList.remove('throwing')}});
+document.addEventListener('keydown',e=>{if(!inventoryOpen||e.code!=='Delete'||!bagFocus||e.repeat)return;e.preventDefault();discardItem(bagFocus.id,e.shiftKey?bagFocus.count:1)});
+$('discardOne').onclick=()=>{const s=bagFocus;if(s)discardItem(s.id,1);else toast('先指向或点选要丢弃的物品')};
+
+
+function openInventory(){if(!started||gameOver)return;showAnimalHealth(null);bagFocus=null;selectedBagItemForTouch=null;cancelPrimary();inventoryOpen=true;document.body.classList.add('bagOpen');$('inventoryScreen').style.display='flex';renderInventory();if(document.pointerLockElement)document.exitPointerLock()}
+function closeInventory(){clearBagDrag();inventoryOpen=false;document.body.classList.remove('bagOpen');$('inventoryScreen').style.display='none';updateHud();if(started&&!gameOver&&!isTouchMode)requestGamePointerLock()}
 $('closeInv').addEventListener('click',closeInventory);
 let poisonTime=clamp(Number(savedAtLoad?.poisonTime)||0,0,120);
 
@@ -5083,7 +5462,7 @@ function fieldJournalGoal(){
   [!fieldJournalState.milestones.has('first_tool'),'制作基础工具','收集木棍、石头和植物纤维，制作石斧或长矛。'],
   [!fieldJournalState.milestones.has('first_fire'),'建立营火','制作篝火组件并在安全、平坦的位置放置。'],
   [!fieldJournalState.milestones.has('first_shelter'),'搭建避难所','准备木材、木棍和藤绳，建立可以过夜的棚屋。'],
-  [!fieldJournalState.milestones.has('grilled'),'烤一顿晚餐','手持生鱼靠近营火放下，熟透后按交互键收取。'],
+  [!fieldJournalState.milestones.has('grilled'),'烤一顿晚餐','手持生鱼靠近营火放下，熟透后空手点一下，靠近收取。'],
   [!fieldJournalState.milestones.has('harvest'),'种下第一块田','采集结穗野草，手持种子对平地播种，等作物成熟。'],
   [!fieldJournalState.milestones.has('keeper'),'饲养丛林鸡','搭建鸡舍，以麦粒引来野鸡，或把一枚鸡蛋放进鸡舍孵化。'],
   [fieldJournalState.visitedBiomes.size<4,'认识岛屿生态','继续远行，记录至少四种不同的自然群系。'],
@@ -5274,14 +5653,6 @@ function downAnimal(a){
  detachAnimal(a);scene.attach(a.group);a.group.visible=true;prepareRest(a);carcassActors.set(a.spawnId,a);
  const p=a.group.position;wildlifeLedger.set(a.spawnId,{id:a.spawnId,type:a.type,variant:a.variant,x:p.x,z:p.z,yaw:a.restYaw});saveGame(true);
 }
-function collectAnimal(a){
- if(!a?.dead||a.harvested)return;const d=wildlife[a.type];a.harvested=true;a.group.visible=false;a.group.removeFromParent();
- inventory.meat=(inventory.meat||0)+d.meat;inventory.hide=(inventory.hide||0)+d.hide;
- wildlifeLedger.set(a.spawnId,{id:a.spawnId,type:a.type,harvested:true});carcassActors.delete(a.spawnId);
- if(['chicken','dove','tern'].includes(a.type))inventory.feather=(inventory.feather||0)+3;
- const i=animalList.indexOf(a);if(i>=0)animalList.splice(i,1);fieldJournalMilestone('first_hunt');
- sfxForPickup('meat');toast('收取'+d.name+' · 生肉 ×'+d.meat+(d.hide?'、兽皮 ×'+d.hide:'')+(['chicken','dove','tern'].includes(a.type)?'、羽毛 ×3':''));renderInventory();updateHud();saveGame(true);
-}
 function streamCarcasses(dt){
  carcassScan-=dt;if(carcassScan>0)return;carcassScan=1.2;
  for(const [id,r] of wildlifeLedger){
@@ -5296,7 +5667,7 @@ function streamCarcasses(dt){
 function findAnimalFood(a){
  const spec=wildlife[a.type],p=a.group.position,isHunter=['pack','pride','ambush','flank','shy','coil'].includes(spec.behavior);let best=null,limit=isHunter?28:15;
  if(isHunter){
-  for(const other of animalList){if(other===a||other.dead||other.harvested||!['deer','rabbit','mountainGoat'].includes(other.type))continue;
+  for(const other of animalList){if(other===a||other.dead||other.harvested||!['deer','rabbit','mountainGoat','sheep'].includes(other.type))continue;
    if((spec.behavior==='coil'||spec.behavior==='shy')&&other.type!=='rabbit')continue;
    const d=Math.hypot(p.x-other.group.position.x,p.z-other.group.position.z);if(d<limit){limit=d;best={kind:'prey',animal:other}}
   }
@@ -5328,14 +5699,20 @@ function updateAnimals(dt){
    vx=dx/d;vz=dz/d;speed=spec.speed;
    if(style==='coil'){coiled=d<3.2;speed=d>2.8?.72:d>spec.reach?.95:0}
    if(style==='ambush'){speed=a.attackCooldown>1.2?0:d>6?1.15:spec.speed}
-   if(style==='flank'||style==='pack'||style==='pride'){
-    const offset=(a.variant===1?-1:1)*(d>4?(style==='flank'?.88:.44):0),v=vx;vx-=vz*offset;vz+=v*offset;
-    if(style==='flank'&&a.attackCooldown>.85){vx=-dx/d;vz=-dz/d;speed=4.5}
+   if(style==='flank'){
+    if(a.attackCooldown>1.15){vx=a.retreatX??-dx/d;vz=a.retreatZ??-dz/d;speed=2.9}
+    else if(a.attackCooldown>.08){speed=0;a.group.rotation.y+=clamp(Math.atan2(Math.sin(Math.atan2(-dx,-dz)-a.group.rotation.y),Math.cos(Math.atan2(-dx,-dz)-a.group.rotation.y)),-dt*7,dt*7)}
+    else speed=d>8?spec.speed*.72:Math.max(.12,Math.min(spec.speed,(d-spec.reach*.70)*3.3));
    }
-   if(sameHeight&&d<spec.reach+(sensitive?.44:0)&&a.attackCooldown<=0){
+   if(style==='pack'||style==='pride'){
+    const offset=(a.variant===1?-1:1)*(d>4?.44:0),v=vx;vx-=vz*offset;vz+=v*offset;
+   }
+   if(sameHeight&&d<spec.reach+(sensitive&&style!=='flank'?.44:0)&&a.attackCooldown<=0&&
+      (style!=='flank'||(-Math.sin(a.group.rotation.y)*dx-Math.cos(a.group.rotation.y)*dz)/d>.50)){
+    if(style==='flank'){a.retreatX=-dx/d;a.retreatZ=-dz/d;a.pace=0}
     const shield=1-[gearState.chest,gearState.legs,gearState.feet].filter(Boolean).length*.09;
     applyPlayerDamage(spec.dmg*shield,'受到'+spec.name+'攻击');if(style==='coil')poisonTime=Math.max(poisonTime,7);
-    a.attackCooldown=style==='ambush'?2.65:style==='coil'?3.8:style==='defend'?2.1:1.5;sfx('hurt');
+    a.attackCooldown=style==='flank'?2.1:style==='ambush'?2.65:style==='coil'?3.8:style==='defend'?2.1:1.5;sfx('hurt');
    }
   }else if(a.foodTarget){
    const trg=a.foodTarget.animal||a.foodTarget.node;
@@ -5346,7 +5723,7 @@ function updateAnimals(dt){
   }
   if(!speed&&!pursuit&&!a.foodTarget&&!fire){a.wanderTimer-=dt;if(a.wanderTimer<0){a.wanderAngle+=(Math.random()-.5)*2.3;a.wanderTimer=2+Math.random()*5}vx=Math.sin(a.wanderAngle);vz=Math.cos(a.wanderAngle);speed=style==='coil'?.34:.55}
   if(speed>.01){
-   for(const o of animalList){if(o===a||o.dead)continue;const ox=p.x-o.group.position.x,oz=p.z-o.group.position.z,r=ox*ox+oz*oz;if(r>.0001&&r<2.8){vx+=ox/(r+.18)*.57;vz+=oz/(r+.18)*.57}}
+   for(const o of animalList){if(a.type==='leopard'&&pursuit&&d<6)break;if(o===a||o.dead)continue;const ox=p.x-o.group.position.x,oz=p.z-o.group.position.z,r=ox*ox+oz*oz;if(r>.0001&&r<2.8){vx+=ox/(r+.18)*.57;vz+=oz/(r+.18)*.57}}
    walkWildlife(a,dt,vx,vz,speed);
   }else{a.legs.forEach(l=>l.rotation.x*=Math.exp(-7*dt));if(a.skin){a.skin.position.set(0,0,0);for(const shin of a.shins)if(shin)shin.rotation.x*=Math.exp(-8*dt)}}
   if(a.tail)a.tail.rotation.y=Math.sin(a.phase*.47)*.26;
@@ -5451,6 +5828,7 @@ function setGameOver(message='你在荒岛上失去了生命。刷新页面可�
  $('pauseScreen').querySelector('h1').textContent='生存失败';
  $('pauseScreen').querySelector('p').textContent='你已经死亡，鼠标已自动释放。点击“重新开始”可重新进入荒岛。';
  $('resumeBtn').textContent='重新开始';
+ if(installedBed()){$('resumeBtn').textContent='在床边重生';$('pauseScreen').querySelector('p').textContent='你的羊毛床仍在营地。可以在床边醒来，继续探索这座岛。';saveGame(true)}
 }
 function updateSurvival(dt){if(!flyMode&&Math.abs(player.pos.y-lavaLevel)<5&&volcanoDistance(player.pos.x,player.pos.z)<.19&&heightAt(player.pos.x,player.pos.z)<lavaLevel)applyPlayerDamage(8*dt,'火山熔池的灼热');if(poisonTime>0){poisonTime=Math.max(0,poisonTime-dt);applyPlayerDamage(1.05*dt,'中毒持续伤害')}player.hunger=clamp(player.hunger-.10*dt,0,100);player.thirst=clamp(player.thirst-(weather==='降雨'?.07:.14)*dt,0,100);if(player.hunger<=0||player.thirst<=0){applyPlayerDamage((player.hunger<=0?1.3:.7)*dt,player.hunger<=0?'饥饿造成伤害':'脱水造成伤害')}else if(player.hunger>75&&player.thirst>65&&player.health<100)player.health=clamp(player.health+.18*dt,0,100);if(player.health<=0&&!gameOver)setGameOver()}
 function updateHud(){
@@ -5478,41 +5856,36 @@ function updateHud(){
 }
 let lastTargetHintUpdate=0;
 function updateTargetHint(force=false){
- updateHeldPrompt(performance.now());
- if(!gameInputActive()){
-  $('targetHint').style.display='none';const context=$('contextKeys');if(context)context.textContent='';
-  return;
+ const now=performance.now();if(!force&&now-lastTargetHintUpdate<100)return;lastTargetHintUpdate=now;
+ const el=$('targetHint'),context=$('contextKeys');if(!gameInputActive()){
+  el.style.display='none';context.textContent='';showAnimalHealth(null);return}
+ const t=getRayTarget(),n=t?.node,palm=nearbyPalm(),tap=isTouchMode?'动作键':'左键',hold=isTouchMode?'长按动作键':'长按左键';
+ const label=n?.itemId?itemNames[n.itemId]||n.label:'';
+ showAnimalHealth(now<recentHitUntil&&!recentAnimal?.harvested?recentAnimal:n?.animal);
+ let text='';
+ if(carryState.active)text=carryState.lock?'木料已对齐 · 转动视角恢复自由摆放':'瞄准横木，'+(isTouchMode?'点「对齐」':'按 E')+'平行叠放';
+ else{
+  if(n?.kind==='animal')text=n.animal.dead?hold+' · 处理'+wildlife[n.animal.type].name:tap+' · 攻击'+wildlife[n.animal.type].name;
+  if(n?.kind==='tree')text=hold+' · 砍'+(n.palm?'椰子树':'树');
+  if(n?.kind==='bush')text=hold+' · 采摘浆果';
+  if(n?.kind==='bamboo')text=hold+' · 砍伐竹子';
+  if(n?.kind==='rock')text=hold+' · 开采岩石';
+  if(n?.kind==='pickup')text=n.rooted||n.seedGrass?tap+' · 采集'+(n.label||label):'靠近自动拾取 · '+label;
+  if(n?.kind==='fallingTree')text='树正在倒下';
+  if(n?.kind==='fallenTree')text=hold+' · 把倒木截成木段';
+  if(n?.kind==='log')text=n.length.toFixed(1)+' 米木段　'+(n.length<=3.85?tap:hold)+'分解　'+(isTouchMode?'搬运键':'右键')+'搬运';
+  const held=quickSlots[selectedSlot],ranged=['bow','stone'].includes(held)&&inventory[held]>0;
+  const field=fieldPrompt(t),sea=marineHint();
+  if(!text)text=field||sea||(nearestPond()||nearRiver()?'E · 饮水 / 捕鱼':nearestShelter()?'E · 休息':nearestFire()?'E · 添柴':'');
+  else if(!n?.animal?.dead&&field&&(fieldAim(t)||ranged))text=field;
+  if(palm&&!n?.animal?.dead){
+   const kick=(isTouchMode?'踢树键':'Q')+' · 踢椰树'+(!palm.coconuts?'（无果）':'');
+   if(!n||n===palm){const chopping=hold+' · 砍椰子树';text=(n===palm&&!selectedHeldAction()&&!ranged?chopping:!n?'瞄准树干可砍伐':text)+'　'+kick}
+   else text+=(text?'　':'')+kick;
+  }
  }
- const now=performance.now();if(!force&&now-lastTargetHintUpdate<120)return;lastTargetHintUpdate=now;
- const hold=isTouchMode?'长按':'左键长按',t=getRayTarget();let text='';
- if(t){
-  const n=t.node;
-  if(n.kind==='pickup')text=`E / ${hold} · 采集${itemNames[n.itemId]||n.label||'植物'}`;
-  else if(n.kind==='bush')text=`E / ${hold} · 采摘浆果`;
-  else if(n.kind==='bamboo')text=`E / ${hold} · 砍伐竹子`;
-  else if(n.kind==='animal')text=n.animal.dead?(isTouchMode?'交互':'E')+' · 收取'+wildlife[n.animal.type].name:(isTouchMode?'长按':'长按左键')+' · '+wildlife[n.animal.type].name;
-  else if(n.kind==='tree')text=`${hold} · 砍树`;
-  else if(n.kind==='rock')text=`${hold} · 开采岩石`;
-  else if(n.kind==='fallingTree')text='等待倒下';
-  else if(n.kind==='fallenTree')text=(isTouchMode?'交互 / 长按':'E / 长按左键')+' · 分解倒木';
-  else if(n.kind==='log')text=(isTouchMode?'搬运按钮':'右键搬运')+' · '+n.length.toFixed(1)+' 米木段';
-  else text=`${hold} · 交互`;
- }else if(nearestPond()||nearRiver())text='E · 饮水 / 捕鱼';
- else if(nearestShelter())text='E · 休息';
- else if(nearestFire())text='E · 添加燃料';
- else if(nearWorkBench())text='右键 · 打开制作背包';
- if(selectedHeldAction()&&t){
-  const n=t.node,interactKey=isTouchMode?'交互':'E';
-  if(n.kind==='tree')text=n.palm&&n.coconuts>0?(isTouchMode?'踢树':'Q')+' · 踢椰树':'';
-  else if(n.kind==='bush')text=interactKey+' · 采摘浆果';
-  else if(n.kind==='bamboo')text=interactKey+' · 砍伐竹子';
-  else if(n.kind==='fallenTree')text=interactKey+' · 分解倒木';
-  else if(n.kind==='pickup')text=interactKey+' · 采集'+(itemNames[n.itemId]||n.label||'植物');
-  else if(n.kind==='rock'||n.kind==='animal'&&!n.animal.dead)text='';
- }
- const field=fieldPrompt(t);if(field){text=field;if(contextUsesHeld)$('heldUseHint').hidden=true}
- const nautical=marineHint();if(nautical)text=nautical;
- $('targetHint').textContent=text;$('targetHint').style.display=text?'block':'none';const context=$('contextKeys');if(context)context.textContent=text?'当前：'+text:'';
+ updateHeldPrompt(now);if(contextUsesHeld||corpseWork||n?.animal?.dead)$('heldUseHint').hidden=true;
+ el.textContent=text;el.style.display=text?'block':'none';context.textContent='';
 }
 
 // ---------- 存档 ----------
@@ -5520,7 +5893,7 @@ function saveGame(silent=false){
  const placedLogs=[...logNodes].filter(n=>n.alive).map(n=>({
   x:n.group.position.x,y:n.group.position.y,z:n.group.position.z,length:n.length,yaw:n.group.rotation.y,tilt:n.group.rotation.z,joints:n.joints,placed:!!n.placedByPlayer
  }));
- const data={worldVersion:22,voyage:saveVoyage(),caveId:caveInside?.id??null,coastEvent:tidal,settlement:saveSettlement(),poisonTime,wildEvents:[...wildHistory],wildlifeLedger:[...wildlifeLedger.values()],fallenTimber:[...pendingTrees],fieldNav:mapState,felledTrees:[...felledTrees],fieldJournal:{day:fieldJournalState.day,lastClock:gameTime,visitedBiomes:[...fieldJournalState.visitedBiomes],discoveredLandmarks:[...fieldJournalState.discoveredLandmarks],seenAnimals:[...fieldJournalState.seenAnimals],milestones:[...fieldJournalState.milestones]},seed,x:player.pos.x,y:player.pos.y,z:player.pos.z,yaw:player.yaw,pitch:player.pitch,health:player.health,hunger:player.hunger,thirst:player.thirst,stamina:player.stamina,gameTime,inventory,gearState,quickSlots,bagOrder,collectedPickups:[...collectedPickups],builtStructures:[...builtStructures],placedLogs};
+ const data={worldVersion:23,awaitingBed:gameOver&&!!installedBed(),looseDrops:remainingDrops(),homeBed,harvestedCoconuts:[...harvestedCoconuts],voyage:saveVoyage(),caveId:caveInside?.id??null,coastEvent:tidal,settlement:saveSettlement(),poisonTime,wildEvents:[...wildHistory],wildlifeLedger:[...wildlifeLedger.values()],fallenTimber:[...pendingTrees],fieldNav:mapState,felledTrees:[...felledTrees],fieldJournal:{day:fieldJournalState.day,lastClock:gameTime,visitedBiomes:[...fieldJournalState.visitedBiomes],discoveredLandmarks:[...fieldJournalState.discoveredLandmarks],seenAnimals:[...fieldJournalState.seenAnimals],milestones:[...fieldJournalState.milestones]},seed,x:player.pos.x,y:player.pos.y,z:player.pos.z,yaw:player.yaw,pitch:player.pitch,health:player.health,hunger:player.hunger,thirst:player.thirst,stamina:player.stamina,gameTime,inventory,gearState,quickSlots,bagOrder,collectedPickups:[...collectedPickups],builtStructures:[...builtStructures],placedLogs};
  try{localStorage.setItem('island_survival_save',JSON.stringify(data));if(!silent)toast('游戏已保存到本机浏览器')}
  catch(e){toast('保存失败：浏览器存储空间不可用')}
 }
@@ -5574,17 +5947,17 @@ function chooseGameMode(mode){
  }else{configureRenderScale(false);renderer.shadowMap.enabled=true}
  renderer.setSize(innerWidth,innerHeight);
  started=true;$('startScreen').style.display='none';$('hud').style.display='block';
- if(!isTouchMode)requestGamePointerLock();
  initAudio();if(audioCtx?.state==='suspended')audioCtx.resume();
- restoreBuiltStructures();restoreSettlement();restoreVoyage();updateChunks();toast(isTouchMode?'左半屏移动 · 右半屏转向 · 水中下潜':'WASD 移动 · 鼠标转向 · 水中 Ctrl 下潜、Space 上浮');
+ restoreBuiltStructures();restoreSettlement();restoreVoyage();restoreDrops();if(savedAtLoad?.awaitingBed&&installedBed()){setGameOver();return}
+ if(!isTouchMode)requestGamePointerLock();updateChunks();toast(isTouchMode?'左半屏移动 · 右半屏转向 · 水中下潜':'WASD 移动 · 鼠标转向 · 水中 Ctrl 下潜、Space 上浮');
 }
 $('startDesktop').addEventListener('click',()=>{enterImmersiveFullscreen();chooseGameMode('desktop')});
 $('startTouch').addEventListener('click',()=>chooseGameMode('touch'));
 $('resumeBtn').addEventListener('click',()=>{
- if(gameOver){localStorage.removeItem('island_survival_save');location.reload();return}
+ if(gameOver){if(respawnAtBed())return;localStorage.removeItem('island_survival_save');location.reload();return}
  if(isTouchMode)resumeGameTouch();else requestGamePointerLock();
 });
-$('pauseScreen').addEventListener('click',e=>{if(e.target===$('pauseScreen')){if(isTouchMode)resumeGameTouch();else requestGamePointerLock()}});
+$('pauseScreen').addEventListener('click',e=>{if(!gameOver&&e.target===$('pauseScreen')){if(isTouchMode)resumeGameTouch();else requestGamePointerLock()}});
 renderer.domElement.addEventListener('click',()=>{if(started&&!isTouchMode&&!locked&&!inventoryOpen&&!gameOver)requestGamePointerLock()});
 document.addEventListener('pointerlockchange',()=>{
  locked=document.pointerLockElement===renderer.domElement;if(!locked){cancelPrimary();jumpRequest=0}
@@ -5603,7 +5976,7 @@ document.addEventListener('keydown',e=>{if(!started||e.target===$('devCode'))ret
  if(document.fullscreenElement&&(e.ctrlKey||e.metaKey||e.altKey)&&e.code!=='Escape'){e.preventDefault();e.stopPropagation()}
  if(['Space','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.code)||(locked&&(e.code==='ControlLeft'||e.code==='ControlRight')))e.preventDefault();if(e.repeat)return;if(e.code==='Space')requestJump();
  if(gameInputActive()&&carryState.active&&(e.code==='KeyR'||e.code==='KeyT')){changeTimber(e.code==='KeyR'?'turn':'mode');return}
- if(e.code==='KeyE')interact();if(e.code==='KeyQ'&&gameInputActive())kickNearestPalm();if(e.code==='KeyF'&&gameInputActive())placeCampfire();if(e.code==='KeyB'&&gameInputActive())placeShelter();if(e.code==='KeyR'&&gameInputActive()&&(buildingGhost?.visible||buildSelection)){buildingYawOffset+=Math.PI/4;updateBuildingPreview();toast('建筑旋转 45°');}if(e.code==='KeyI'){if(inventoryOpen)closeInventory();else openInventory()}if(/^Digit[1-5]$/.test(e.code)){const slot=Number(e.code.slice(-1))-1;if(slot!==selectedSlot)cancelPrimary();selectedSlot=slot;placementCancelledSlot=-1;if(inventoryOpen)renderInventory()}if(e.code==='KeyP'&&(e.ctrlKey||e.metaKey)){e.preventDefault();saveGame()}if(e.code==='Escape'&&inventoryOpen)closeInventory();if(e.code==='Escape'&&interactionContext)closeWorldInteraction();updateHud()});document.addEventListener('keyup',e=>keys[e.code]=false);window.addEventListener('blur',()=>{for(const k in keys)keys[k]=false;cancelPrimary()});
+ if(e.code==='KeyE'&&carryState.active&&gameInputActive()){alignTimber();return}if(e.code==='KeyE')interact();if(e.code==='KeyQ'&&gameInputActive())kickNearestPalm();if(e.code==='KeyF'&&gameInputActive())placeCampfire();if(e.code==='KeyB'&&gameInputActive())placeShelter();if(e.code==='KeyR'&&gameInputActive()&&(buildingGhost?.visible||buildSelection)){buildingYawOffset+=Math.PI/4;updateBuildingPreview();toast('建筑旋转 45°');}if(e.code==='KeyI'){if(inventoryOpen)closeInventory();else openInventory()}if(/^Digit[1-5]$/.test(e.code)){const slot=Number(e.code.slice(-1))-1;if(slot!==selectedSlot){cancelPrimary();buildSelection=null;if(buildingGhost)buildingGhost.visible=false}selectedSlot=slot;placementCancelledSlot=-1;if(gameInputActive())updateBuildingPreview();if(inventoryOpen)renderInventory()}if(e.code==='KeyP'&&(e.ctrlKey||e.metaKey)){e.preventDefault();saveGame()}if(e.code==='Escape'&&inventoryOpen)closeInventory();if(e.code==='Escape'&&interactionContext)closeWorldInteraction();updateHud()});document.addEventListener('keyup',e=>keys[e.code]=false);window.addEventListener('blur',()=>{for(const k in keys)keys[k]=false;cancelPrimary()});
 
 renderer.domElement.addEventListener('contextmenu',e=>e.preventDefault());
 renderer.domElement.addEventListener('mousedown',e=>{
@@ -5636,12 +6009,12 @@ for(const event of ['pointerup','pointercancel','lostpointercapture'])touchWalk.
 touchLook.addEventListener('pointerdown',e=>{if(!touchReady()||lookPointer!==null)return;e.preventDefault();lookPointer=e.pointerId;touchLook.setPointerCapture(e.pointerId);lookLastX=e.clientX;lookLastY=e.clientY});
 touchLook.addEventListener('pointermove',e=>{if(lookPointer!==e.pointerId||!touchReady())return;e.preventDefault();const dx=clamp(e.clientX-lookLastX,-90,90),dy=clamp(e.clientY-lookLastY,-90,90);player.yaw-=dx*.0043;player.pitch=clamp(player.pitch-dy*.0041,-Math.PI/2+.04,Math.PI/2-.04);lookLastX=e.clientX;lookLastY=e.clientY});
 for(const event of ['pointerup','pointercancel','lostpointercapture'])touchLook.addEventListener(event,e=>{if(lookPointer===e.pointerId)lookPointer=null});
-for(const [id,action] of [['taBag',()=>{if(inventoryOpen)closeInventory();else openInventory()}],['taPause',()=>{if(!started)return;touchStopStick();touchPaused=true;cancelPrimary();$('pauseScreen').style.display='flex'}],['taJump',()=>{if(touchReady())requestJump()}],['taSprint',()=>{if(touchReady()){touchSprint=!touchSprint;$('taSprint').classList.toggle('active',touchSprint)}}],['taCrouch',()=>{touchCrouching=!touchCrouching;$('taCrouch').classList.toggle('active',touchCrouching)}],['taInteract',()=>{if(touchReady())interact()}],['taKick',()=>{if(touchReady())kickNearestPalm()}],['taBuild',()=>{if(touchReady()){if(carryState.active){finishLogPlacement(false);return}const t=getRayTarget();if(t?.node.kind==='log'){carryLog(t.node);return}if(buildSelection||isPlaceableItem(quickSlots[selectedSlot])){buildSelection=null;if(isPlaceableItem(quickSlots[selectedSlot]))placementCancelledSlot=selectedSlot;if(buildingGhost)buildingGhost.visible=false;toast('已取消放置预览');updateHud();return}if(t?.node.kind==='fallenTree'){cutFallenTree(t.node,true,t.point);return}worldRightClick()}}]]){
+for(const [id,action] of [['taBag',()=>{if(inventoryOpen)closeInventory();else openInventory()}],['taPause',()=>{if(!started)return;touchStopStick();touchPaused=true;cancelPrimary();$('pauseScreen').style.display='flex'}],['taJump',()=>{if(touchReady())requestJump()}],['taSprint',()=>{if(touchReady()){touchSprint=!touchSprint;$('taSprint').classList.toggle('active',touchSprint)}}],['taCrouch',()=>{touchCrouching=!touchCrouching;$('taCrouch').classList.toggle('active',touchCrouching)}],['taInteract',()=>{if(touchReady())interact()}],['taKick',()=>{if(touchReady())kickNearestPalm()}],['taBuild',()=>{if(touchReady())worldRightClick()}]]){
  const el=$(id);el.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation()});el.addEventListener('click',e=>{e.stopPropagation();action()});
 }
 $('taJump').addEventListener('pointerdown',e=>{if(touchReady()){touchFlyUp=true;e.currentTarget.setPointerCapture(e.pointerId)}});
 for(const t of ['pointerup','pointercancel','lostpointercapture'])$('taJump').addEventListener(t,()=>touchFlyUp=false);
-$('logMode').onclick=()=>changeTimber('mode');$('logTurn').onclick=()=>changeTimber('turn');
+$('logAlign').onclick=alignTimber;$('logMode').onclick=()=>changeTimber('mode');$('logTurn').onclick=()=>changeTimber('turn');
 window.addEventListener('blur',()=>{touchFlyUp=false;jumpRequest=0;lastJumpTap=-Infinity});
 document.addEventListener('visibilitychange',()=>{if(document.hidden){cancelPrimary();touchFlyUp=false;jumpRequest=0}});
 const attackButton=$('taAttack');attackButton.textContent='长按';let attackPointer=null;
@@ -5652,15 +6025,16 @@ attackButton.addEventListener('pointerdown',e=>{
 });
 for(const type of ['pointerup','pointercancel','lostpointercapture'])attackButton.addEventListener(type,e=>{if(attackPointer===e.pointerId){attackPointer=null;if(type==='pointerup')releaseBow();cancelPrimary();attackButton.classList.remove('active')}});
 $('hud').querySelectorAll('#hotbar .slot').forEach((slot,i)=>{
- slot.addEventListener('pointerdown',e=>{if(!isTouchMode)return;e.preventDefault();e.stopPropagation();if(selectedSlot!==i)cancelPrimary();selectedSlot=i;placementCancelledSlot=-1;updateHud()});
+ slot.addEventListener('pointerdown',e=>{if(!isTouchMode)return;e.preventDefault();e.stopPropagation();if(selectedSlot!==i){cancelPrimary();buildSelection=null;if(buildingGhost)buildingGhost.visible=false}selectedSlot=i;placementCancelledSlot=-1;updateBuildingPreview();updateHud()});
 });
 function touchContextRefresh(){
+ $('taBuild').textContent=carryState.active?'放置':buildingGhost?.visible?(buildingGhost.userData.itemId==='bed'?'放床':'取消'):'搬运';
  if(!isTouchMode||!started||carryState.active||inventoryOpen||gameOver||$('pauseScreen').style.display!=='none'){$('taInteract').style.display='none';$('taKick').style.display='none';return}
  const target=getRayTarget(),node=target?.node;
- const nearby=riding||closestMarine(boats,4.6)||closestMarine(crocks,2.7)||nearestPond()||nearRiver()||nearestShelter()||nearestFire()||nearWorkBench()||['pickup','bush','bamboo','fallenTree'].includes(node?.kind)||(node?.kind==='animal'&&node.animal.dead);
+ const nearby=riding||closestMarine(boats,4.6)||closestMarine(crocks,2.7)||nearestPond()||nearRiver()||nearestShelter()||nearestFire()||nearWorkBench()||fieldAim(target)?.kind==='coop';
  $('taInteract').style.display=nearby?'flex':'none';
  $('taInteractLabel').textContent=riding?'下筏':closestMarine(boats,4.6)?'登筏':'交互';
- $('taKick').style.display=node?.kind==='tree'&&node.palm&&node.coconuts>0?'flex':'none';
+ $('taKick').style.display=nearbyPalm()?'flex':'none';
 }
 let lastMobileContextRefresh=0;
 
@@ -5782,6 +6156,7 @@ let ambientCallTimer=17,last=performance.now();
 let animalSimAccumulator=0;
 let fpsFrames=0,fpsStart=performance.now(),fpsValue=0;
 window.addEventListener('keydown',e=>{if(e.code==='F3'){e.preventDefault();const el=$('performanceHud');el.style.display=el.style.display==='none'?'block':'none';}});
+let lastMenuFrame=-Infinity;
 function animate(now){
  requestAnimationFrame(animate);
  if(document.hidden){cancelPrimary();last=now;return}
@@ -5793,7 +6168,7 @@ function animate(now){
     el.textContent='FPS '+fpsValue+'  地块 '+chunks.size+'  绘制 '+renderer.info.render.calls+'  三角面 '+renderer.info.render.triangles.toLocaleString()+(terrainShaderFailed?' [地形安全材质]':'');
   }
  }
- try{updateChunks()}catch(err){reportRuntimeError(err)}
+ try{updateChunks();if(started)updateLooseDrops(dt)}catch(err){reportRuntimeError(err)}
  try{
    if(gameInputActive()){
      updatePlayer(dt);updateVoyage(dt);animalSimAccumulator+=dt;if(animalSimAccumulator>=.05){const animalStep=Math.min(animalSimAccumulator,.12);animalSimAccumulator=0;updateAnimals(animalStep)}updateEnvironment(dt);advanceSettlement(dt);updateFieldJournal(dt);
@@ -5820,7 +6195,7 @@ function animate(now){
  }catch(err){reportRuntimeError(err)}
  try{
    skyDome.position.copy(camera.position);
-   if(started){renderer.info.autoReset=false;renderer.info.reset();renderer.render(scene,camera);drawHand(now)}
+   if(started&&(!inventoryOpen||now-lastMenuFrame>=160)){lastMenuFrame=now;renderer.info.autoReset=false;renderer.info.reset();renderer.render(scene,camera);drawHand(now)}
    updateAtlas(now);
  }catch(err){reportRuntimeError(err)}
 }
